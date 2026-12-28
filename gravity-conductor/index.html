@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gravity Conductor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--top:#4a3aa8;--top-d:#2e2370;--paper:#f2f0ff;--card:#ffffff;--ink:#1d1840;--soft:#6a6590;--gold:#f2b134;--good:#2f9a62;--red:#e2304a;--shadow:0 6px 16px #1d184022;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#100d24;--card:#211c40;--ink:#f1efff;--soft:#bdb8e6;--shadow:0 6px 16px #0009}}
+:root[data-theme="dark"]{--paper:#100d24;--card:#211c40;--ink:#f1efff;--soft:#bdb8e6;--shadow:0 6px 16px #0009}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:600;color:var(--ink);background:var(--paper);display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--top)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.35}
+header{display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--top);color:#fff}
+header h1{margin:0;font-size:clamp(18px,3.2vw,25px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab{background:#ffffff26;border-radius:14px;padding:6px 10px;font-size:15px;white-space:nowrap}.tab.on{background:#fff;color:var(--top)}
+main{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:8px;gap:8px;overflow-y:auto}
+.screen.on{display:flex}.screen>*{flex-shrink:0}
+.E{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+.big{background:var(--top);color:#fff;border-radius:22px;padding:10px 22px;font-size:clamp(17px,3vw,22px);font-weight:700;box-shadow:0 5px 0 var(--top-d)}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--top-d)}.big.gold{background:var(--gold);color:#3a2a00;box-shadow:0 5px 0 #b77f12}
+.ghost{background:var(--card);border-radius:16px;padding:7px 12px;font-size:15px;box-shadow:var(--shadow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.lbl{font-size:15px;color:var(--soft);margin-top:2px}
+.box{width:min(560px,100%);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);background:#0b0a24}
+.box svg{width:100%;display:block;touch-action:none}
+.pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(860px,100%)}
+.pal button{background:var(--card);border-radius:14px;box-shadow:var(--shadow);min-width:clamp(54px,9vw,72px);padding:6px 5px;display:flex;flex-direction:column;align-items:center;font-size:12px;gap:2px}
+.pal button .E{font-size:clamp(22px,4vw,28px)}.pal button.sel{outline:3px solid var(--good)}
+.pal .sw{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px #0002}
+.inp{font:inherit;font-size:19px;padding:6px 12px;border-radius:14px;border:3px solid #4a3aa866;background:#fff;color:#1d1840;width:min(240px,78vw);text-align:center}
+#step{font-size:clamp(15px,2.6vw,19px);text-align:center;min-height:1.3em;width:min(860px,100%)}
+#playBox{width:min(900px,100%);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);position:relative;background:#05040f}#gBg,#gOrb{position:absolute;left:0;top:0;height:100%;pointer-events:none}#gSvg{position:relative}
+#playBox svg{width:100%;display:block}
+.pad{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.pad button{width:64px;height:64px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-size:26px}
+.pad button:active{transform:scale(.92)}
+.card2{width:min(560px,100%);background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:10px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.card2 h3{margin:0}
+textarea{font:14px monospace;width:100%;height:84px;border-radius:12px;border:3px solid #4a3aa866;padding:6px;background:#fff;color:#1d1840;resize:none;word-break:break-all}
+#say{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);z-index:20;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:6px 14px;font-size:17px;max-width:min(460px,90vw);text-align:center;transition:opacity .3s;pointer-events:none;opacity:0}
+#over{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#1d1840cc;padding:10px}#over.on{display:grid}
+body{overflow-wrap:anywhere}
+#ctArena{width:100%;display:flex;flex-direction:column;gap:6px;align-items:center}#ctArena[hidden],#frLobby[hidden]{display:none}
+.ctbar{display:flex;gap:14px;align-items:center;justify-content:center;font-size:clamp(17px,3vw,22px)}
+#ctWrap{position:relative;width:100%;height:min(66vh,620px);border-radius:18px;overflow:hidden;background:#05040f}
+#ctCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ctMsg{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#000a;color:#fff;border-radius:12px;padding:4px 12px;font-size:15px;pointer-events:none;text-align:center;max-width:94%}
+#frLobby h3{margin:6px 0 0}#frLobby .inp{width:min(220px,60vw)}
+#over .card{background:var(--card);border-radius:22px;padding:14px;text-align:center;width:min(480px,94vw);max-height:100%;overflow:auto}
+</style>
+</head>
+<body>
+<header><h1 id="title">🕳️ Black hole</h1><button class="tab on" data-t="build">🕳️ Black hole</button><button class="tab" data-t="alien">👽 Alien</button><button class="tab" data-t="play">🚀 Visit</button><button class="tab" data-t="friends">👫 Friends</button><button class="tab" data-t="conduct">🧲 Conduct</button><button class="tab" id="namesB" aria-label="Change names">✏️</button><button class="tab" id="savesB" aria-label="Save files">💾</button></header>
+<main>
+ <section class="screen on" id="build">
+  <div id="step">⏸️ Paused! Pick a sticker, then tap anywhere in space to add it. Things you put INSIDE get eaten! Press 🚀 Visit to make everything spin.</div>
+  <div class="box"><svg id="pSvg" viewBox="0 0 500 400"></svg></div>
+  <div class="lbl">Kind of black hole</div><div class="pal" id="pType"></div>
+  <div class="lbl">Glowing disk color</div><div class="pal" id="pCol"></div>
+  <div class="lbl">Stickers (tap one, then tap near the black hole)</div><div class="pal" id="pStick"></div>
+  <div class="lbl">Disk, jets & quasar</div><div class="pal" id="pRing"></div>
+  <div class="row"><input class="inp" id="pName" placeholder="Black hole name"><button class="ghost" id="undo">↩️ Undo</button><button class="ghost" id="clr">🧽 Clear</button></div>
+  <button class="big" id="toAlien">👽 Next: make your alien!</button>
+ </section>
+ <section class="screen" id="alien">
+  <div id="aStep" style="font-size:clamp(15px,2.6vw,19px);text-align:center">👀 Tap the alien to put eyes <b>anywhere</b> — even on its bottom!</div>
+  <div class="box" style="width:min(340px,80%);background:#1b1640"><svg id="aSvg" viewBox="0 0 100 100"></svg></div>
+  <div class="row"><button class="ghost" id="eyeClr">🙈 Remove eyes</button><span id="eyeN" class="lbl"></span></div>
+  <div class="lbl">Body</div><div class="pal" id="aBody"></div>
+  <div class="lbl">Color</div><div class="pal" id="aCol"></div>
+  <div class="lbl">Antennas · Arms · Legs</div><div class="pal" id="aParts"></div>
+  <div class="lbl">How does it move?</div><div class="pal" id="aMove"></div>
+  <div class="row"><input class="inp" id="aName" placeholder="Alien name"></div>
+  <button class="big gold" id="toPlay">🚀 Visit your black hole!</button>
+ </section>
+ <section class="screen" id="conduct" style="padding:0"><iframe id="gcFrame" title="Gravity Conductor sandbox" style="border:0;width:100%;height:100%;display:block"></iframe></section>
+ <section class="screen" id="friends">
+  <div id="frLobby" class="card2"></div>
+  <div id="ctArena" hidden><div class="ctbar"><b id="ctPhase"></b><span id="ctTime"></span></div><div id="ctWrap"><canvas id="ctCv"></canvas><div id="ctMsg"></div></div><div class="row" id="ctEmos"></div></div>
+ </section>
+ <section class="screen" id="code">
+  <h2 style="margin:0">🔑 Black hole codes</h2>
+  <div class="card2"><h3>📤 Share your black hole</h3><p class="lbl" id="shareInfo"></p><textarea id="myCode" readonly></textarea><div class="row"><button class="big" id="copyB">📋 Copy code</button><button class="ghost" id="shareB">📨 Send</button></div></div>
+  <div class="card2"><h3>🚪 Visit a friend’s black hole</h3><p class="lbl">Type your name, your friend’s black hole name, and the code they sent you.</p>
+   <input class="inp" id="vMe" maxlength="16" placeholder="Nickname (not your real name)"><input class="inp" id="vPl" placeholder="Friend’s black hole name"><textarea id="vCode" placeholder="Paste the code here"></textarea>
+   <button class="big gold" id="visitB">🚀 Visit!</button></div>
+ </section>
+ <section class="screen" id="play">
+  <div id="pStep" style="font-size:clamp(15px,2.6vw,19px);text-align:center;min-height:1.3em"></div>
+  <div id="playBox"><svg id="gBg" viewBox="0 0 900 450"></svg><svg id="gOrb" viewBox="0 0 900 450"></svg><svg id="gSvg" viewBox="0 0 900 450"></svg></div>
+  <div class="pad"><button id="kL">◀</button><button id="kU">⬆️</button><button id="kD">⬇️</button><button id="kR">▶</button></div>
+  <div class="row" id="pActs"></div>
+ </section>
+</main>
+<div id="say"></div><div id="over"></div>
+<script>
+const GC_OLD=`<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gravity Conductor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--top:#1c1440;--bar:#140e2e;--card:#251c52;--ink:#f3efff;--soft:#b9b0e6;--gold:#ffb84a;--good:#2fd38a;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:#05040f}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:600;color:var(--ink);background:#05040f;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--top)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--top)}
+header h1{margin:0;font-size:clamp(17px,3vw,24px);white-space:nowrap}
+#stats{flex:1;min-width:0;text-align:right;font-size:clamp(12px,2vw,15px);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#ffffff14;border-radius:12px;padding:6px 10px}
+#board{position:absolute;right:8px;top:6px;z-index:5;background:#140e2ef2;border:2px solid #ffffff33;border-radius:16px;padding:8px;width:min(340px,92%);max-height:calc(100% - 12px);overflow-y:auto;box-shadow:0 8px 24px #0009}
+#board h4{margin:2px 6px 6px;font-size:16px}
+.brow{display:flex;align-items:center;gap:8px;padding:6px;border-radius:10px;font-size:15px}.bring{border:0;background:#ffffff22;border-radius:10px;font-size:16px;padding:4px 8px;cursor:pointer}.brow:nth-child(odd){background:#ffffff0d}
+.brow .rk{width:28px;text-align:center;font-size:18px}.brow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}.brow .sc{color:var(--gold);white-space:nowrap}
+.hb{width:40px;height:40px;border-radius:12px;background:#ffffff1a;font-size:19px;display:grid;place-items:center;flex-shrink:0}
+#wrap{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hint{transition:opacity .6s;pointer-events:none;position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#0009;border-radius:14px;padding:5px 12px;font-size:clamp(12px,2.2vw,15px);color:#fff;pointer-events:none;text-align:center;max-width:94%}
+#toast{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#251c52ee;border-radius:14px;padding:6px 14px;font-size:clamp(13px,2.4vw,17px);pointer-events:none;transition:opacity .3s;opacity:0;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#bar{background:var(--bar);padding:6px 6px 8px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.row::-webkit-scrollbar{display:none}
+.tool{flex-shrink:0;background:var(--card);border-radius:14px;min-width:60px;padding:5px 7px;display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;color:var(--soft)}
+.tool .E{font-size:26px}.tool.sel{outline:3px solid var(--gold);color:#fff}
+.E{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+.sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px #fff4}
+#over{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#05040fcc;padding:10px}#over.on{display:grid}
+#over .card{background:var(--card);border-radius:22px;padding:14px;text-align:center;width:min(440px,94vw);max-height:calc(100vh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.big{background:#6b4dff;color:#fff;border-radius:18px;padding:9px 20px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #3d2a9c}
+.inp{font:inherit;font-size:19px;padding:6px 12px;border-radius:12px;border:3px solid #6b4dff88;background:#fff;color:#1c1440;width:min(240px,80vw);text-align:center}
+</style>
+</head>
+<body>
+<header><h1>🕳️ Gravity Conductor</h1><button id="stats" aria-label="Scoreboard"></button><button class="hb" id="zOut" aria-label="Zoom out">➖</button><span id="zoomT" style="font-size:13px;min-width:38px;text-align:center;flex-shrink:0">100%</span><button class="hb" id="zIn" aria-label="Zoom in">➕</button><button class="hb" id="pauseB" aria-label="Pause">⏸️</button><button class="hb" id="helpB" aria-label="Help">❓</button></header>
+<div id="wrap"><div id="board" hidden></div><canvas id="cv"></canvas><div id="hint"></div><div id="toast"></div></div>
+<div id="bar"><div class="row" id="tools"></div><div class="row" id="opts"></div></div>
+<div id="over"></div>
+<script>
+const $=q=>document.querySelector(q);const rnd=a=>a[Math.floor(Math.random()*a.length)];const KEY='gravityconductor-v1';
+// things to throw (fair weights, in tons)
+const THINGS={rainbow:['🌈','Rainbow',0],mush:['🍄','Mushroom',0.001],flower:['🌸','Flower',0.01],crystal:['💎','Crystal',0.01],alien:['👽','Alien',0.05],rock:['🪨','Rock',1],cactus:['🌵','Cactus',1],water:['💧','Water',1],tree:['🌳','Tree',2],ice:['🧊','Ice',3],ufo:['🛸','UFO',10],house:['🏠','House',50],castle:['🏰','Castle',2000],mount:['⛰️','Mountain',5000],volcano:['🌋','Volcano',8000],comet:['☄️','Comet',10000000000],sun:['☀️','Sun',2e27]};
+// how much each thing makes a black hole grow (big things = big growth)
+const SIZEPTS={mush:.5,flower:.5,rainbow:.3,crystal:1,alien:1,water:1,rock:1.5,cactus:1.5,ice:2,tree:2,ufo:4,house:6,castle:12,mount:20,volcano:25,comet:40,sun:150};
+// far-away things become little colored dots (each kind has its own color)
+const DOTCOL={tree:'#3ecf5a',house:'#ff9a3d',castle:'#d9b38c',rock:'#9aa3ad',flower:'#ff6fb5',mush:'#ff3b3b',cactus:'#5fd35f',crystal:'#5fe3ff',ice:'#a8e6ff',water:'#3a8dff',volcano:'#ff5a1f',mount:'#b0855a',ufo:'#b8f0a0',alien:'#7dff5a',rainbow:'#d36bff',comet:'#9fd8ff',sun:'#ffd84a'};
+const PLASMA={orange:'#ff8a3d',pink:'#ff5fa8',purple:'#a274ff',blue:'#4aa8ff',teal:'#2fd6c6',green:'#5fd35f',yellow:'#ffd84a',red:'#ff4a4a'};
+const NAMES=['Phoenix A*','Sagittarius A*','M87*','TON 618','Cygnus X-1','Gaia BH1','Holmberg 15A','Little Gobbler'];
+const fmtT=n=>n===0?'a teeny-tiny bit ✨':n<1?\`\${Math.round(n*1000).toLocaleString()} kg\`:\`\${Math.round(n).toLocaleString()} tons\`;
+let SV=null;try{SV=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let TOOL='hole',PCOL='orange',GSTR=1,PAUSED=false,FREE=true,NOMERGE=false;
+let H=[],O=[],WAVES=[],FLASH=[],named=0;
+let Z=1;const ZB=.004,VX0=()=>W/2-W/(2*ZB)+20,VX1=()=>W/2+W/(2*ZB)-20,VY0=()=>Ht/2-Ht/(2*ZB)+20,VY1=()=>Ht/2+Ht/(2*ZB)-20;
+function setZoom(z){Z=Math.max(.004,Math.min(1,z));const zt=document.getElementById('zoomT');if(zt)zt.textContent=(Z<.01?(Z*100).toFixed(1):Math.round(Z*100))+'%'}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,H:H.map(h=>({cx:Math.round(h.x-W/2),cy:Math.round(h.y-Ht/2),name:h.name,col:h.col,eaten:h.eaten,size:h.size??h.eaten,gm:h.gm||1,jets:!!h.jets,nodisk:!!h.nodisk,tilt:typeof h.tilt==='number'?h.tilt:null,incl:typeof h.incl==='number'?h.incl:null,msun:h.msun||0,tons:h.tons})),massV:2,named,PCOL,GSTR,FREE,NOMERGE}))}catch(e){}}
+let AC=null;function snd(f,d=.15,t='sine',v=.05,dl=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+dl;o.type=t;o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
+function boom(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime;o.type='sine';o.frequency.setValueAtTime(120,t0);o.frequency.exponentialRampToValueAtTime(30,t0+1.2);g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+1.4);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+1.5)}catch(e){}}
+let lastGulp=0;function gulp(){const n=performance.now();if(n-lastGulp<70)return;lastGulp=n;snd(220+Math.random()*80,.09,'sine',.05);snd(110,.12,'sine',.04,.04)}
+let toastT;function toast(t){const s=$('#toast');s.textContent=t;s.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>s.style.opacity=0,1800)}
+function over(h){$('#over').innerHTML=\`<div class="card">\${h}</div>\`;$('#over').classList.add('on')}
+function closeOver(){$('#over').classList.remove('on')}
+/* ---------- canvas ---------- */
+const cv=$('#cv'),X=cv.getContext('2d');let W=800,Ht=500,DPR=1,BG=[];
+function resize(){const r=$('#wrap').getBoundingClientRect();if(r.width<50||r.height<50)return;const ow=W,oh=Ht;W=Math.max(200,r.width);Ht=Math.max(200,r.height);DPR=Math.min(2,window.devicePixelRatio||1);cv.width=W*DPR;cv.height=Ht*DPR;X.setTransform(DPR,0,0,DPR,0,0);if(ow&&H.length&&(ow!==W||oh!==Ht)){const sx=(W-ow)/2,sy=(Ht-oh)/2;H.forEach(h=>{h.x+=sx;h.y+=sy});O.forEach(o=>{o.x+=sx;o.y+=sy})}BG=Array.from({length:Math.round(W*Ht/2500)},()=>({x:Math.random()*W,y:Math.random()*Ht,r:Math.random()*1.4+.3,a:Math.random()*.7+.2}))}
+addEventListener('resize',resize);try{new ResizeObserver(()=>resize()).observe($('#wrap'))}catch(e){}
+document.getElementById('zOut').onclick=()=>setZoom(Z/1.4);document.getElementById('zIn').onclick=()=>setZoom(Z*1.4);
+let gz=1;cv.addEventListener('gesturestart',e=>{e.preventDefault();gz=Z});cv.addEventListener('gesturechange',e=>{e.preventDefault();setZoom(gz*e.scale)});
+cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(Z*(e.deltaY>0?.9:1.1))},{passive:false});
+/* ---------- black holes ---------- */
+// black holes are as big as they are heavy (in solar masses)
+// every Sun eaten counts as 1 solar mass, and every other ton eaten before the change counts as 10 solar masses
+function fixMass(h,v){const t=+h.tons||0,su=Math.floor(t/2e27),rest=Math.max(0,t-su*2e27);if(v===2)return +h.msun||0;if(v===1&&/solar mass/i.test(h.name||''))return +h.msun||0;return su+rest*10}
+function holeR(h){return 26+(h.size??h.eaten)*.1}
+const fmtM=m=>m>=.01?(m<100?String(+m.toFixed(2)):Math.round(m).toLocaleString())+(Math.abs(m-1)<.005?' solar mass':' solar masses'):fmtT((m||0)*2e27)
+// bigger black holes get a small extra pull from far away (not so much that they rob everything)
+function bigAdv(h){return 1+.6*Math.log2(Math.max(1,holeR(h)/26))}
+function holeM(h){return 1400*GSTR*(h.gm||1)}
+// only add a number (like "M87* 2") if a black hole with that name is still in space
+function freeName(b){if(!H.some(h=>h.name===b))return b;let n=2;while(H.some(h=>h.name===b+' '+n))n++;return b+' '+n}
+function newHole(x,y,name){const h={x,y,vx:0,vy:0,col:PCOL,eaten:0,size:0,msun:0,tons:0,name:name||freeName(NAMES[named%NAMES.length]),spin:Math.random()*6};named++;H.push(h);save();return h}
+function newThing(k,x,y,vx,vy){const[e,n,m]=THINGS[k];const o={k,e,x,y,vx,vy,rot:Math.random()*6,vr:(Math.random()-.5)*.1,sz:k==='comet'?30:k==='castle'||k==='volcano'||k==='mount'?30:24,tr:[]};O.push(o);return o}
+function orbitVel(x,y){// give a nice circle-ish orbit around the closest black hole
+ let best=null,bd=1e9;H.forEach(h=>{const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}});if(!best||bd<1)return[0,0];const v=Math.sqrt(holeM(best)/bd)*(.9+Math.random()*.15);const dx=(x-best.x)/bd,dy=(y-best.y)/bd;return[-dy*v+best.vx,dx*v+best.vy]}
+function storm(n=40,target){const keys=Object.keys(THINGS).filter(k=>k!=='comet'&&k!=='sun');for(let i=0;i<n;i++){let x,y;if(H.length){const h=target&&H.includes(target)?target:rnd(H),a=Math.random()*6.28,d=target?holeR(h)*1.2+30+Math.random()*(holeR(h)*.6+120):holeR(h)*2+60+Math.random()*Math.min(W,Ht)*.4;x=h.x+Math.cos(a)*d;y=h.y+Math.sin(a)*d}else{x=Math.random()*W;y=Math.random()*Ht}const[vx,vy]=orbitVel(x,y),slow=target?.3:1;newThing(rnd(keys),x,y,vx*slow,vy*slow)}toast(\`🌧️ \${n} things flew in!\`);snd(700,.2,'triangle',.04)}
+/* ---------- physics ---------- */
+function step(){const SUB=2,dt=1/SUB;for(let s=0;s<SUB;s++){
+ O.forEach(o=>{let ax=0,ay=0,nd=0;H.forEach(h=>{const dx=h.x-o.x,dy=h.y-o.y,d=Math.sqrt(dx*dx+dy*dy+400),R0=holeR(h),ed=Math.max(0,d-R0*.8),near=ed<R0*3?1:Math.pow(R0*3/ed,2),a=holeM(h)*Math.max(bigAdv(h),(R0/26)*near)/(ed*ed+400);ax+=a*dx/d;ay+=a*dy/d;nd=Math.max(nd,Math.min(1,Math.pow(holeR(h)*3/d,2)))});o.vx+=ax*dt;o.vy+=ay*dt;
+  // swirling gas near a black hole slows things down, so they spiral in instead of orbiting forever
+  const fr=1-.012*nd*dt;o.vx*=fr;o.vy*=fr;const sp=Math.hypot(o.vx,o.vy);if(sp>22){o.vx*=22/sp;o.vy*=22/sp}o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=o.vr*dt});
+ // holes pull on each other too (unless you're holding one)
+ if(FREE)H.forEach(a=>{if(a===DRAG)return;H.forEach(b=>{if(a===b)return;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy+900,d=Math.sqrt(d2),acc=holeM(b)*bigAdv(b)/d2*.25;a.vx+=acc*dx/d*dt;a.vy+=acc*dy/d*dt})});
+ H.forEach(h=>{if(h===DRAG){h.vx=0;h.vy=0;return}h.x+=h.vx*dt;h.y+=h.vy*dt;h.vx*=.995;h.vy*=.995;if(h.x<VX0()||h.x>VX1())h.vx*=-.5;if(h.y<VY0()||h.y>VY1())h.vy*=-.5;h.x=Math.max(VX0(),Math.min(VX1(),h.x));h.y=Math.max(VY0(),Math.min(VY1(),h.y))})}
+ // eating
+ for(let i=O.length-1;i>=0;i--){const o=O[i];for(const h of H){const R=holeR(h);if(Math.hypot(h.x-o.x,h.y-o.y)<R*.85){O.splice(i,1);h.eaten++;h.size=(h.size??h.eaten-1)+(SIZEPTS[o.k]||1);h.tons+=THINGS[o.k][2];h.msun=(h.msun||0)+THINGS[o.k][2]/2e27;FLASH.push({x:h.x,y:h.y,t:performance.now(),c:h.col,R:holeR(h)});gulp();toast(\`😋 \${h.name} ate a \${o.e} \${THINGS[o.k][1]}! +\${fmtT(THINGS[o.k][2])}\`);dirty=true;break}}}
+ // flying away
+ for(let i=O.length-1;i>=0;i--){const o=O[i];if(o.x<VX0()-W||o.x>VX1()+W||o.y<VY0()-Ht||o.y>VY1()+Ht)O.splice(i,1)}
+ // merging black holes (or bumping, if merging is off)
+ if(NOMERGE){for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=(holeR(a)+holeR(b))*.9;if(d<m){const p=(m-d)/2,ux=dx/d,uy=dy/d;if(a!==DRAG){a.x-=ux*p;a.y-=uy*p;a.vx-=ux*.5;a.vy-=uy*.5}if(b!==DRAG){b.x+=ux*p;b.y+=uy*p;b.vx+=ux*.5;b.vy+=uy*.5}}}}
+ else for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j];if(Math.hypot(a.x-b.x,a.y-b.y)<(holeR(a)+holeR(b))*.6){const big=holeR(a)>=holeR(b)?a:b,small=big===a?b:a;big.size=(big.size??big.eaten)+(small.size??small.eaten)+5;big.eaten+=small.eaten+5;big.tons+=small.tons;big.msun=(big.msun||0)+(small.msun||0);big.x=(a.x+b.x)/2;big.y=(a.y+b.y)/2;big.vx=(a.vx+b.vx)/2;big.vy=(a.vy+b.vy)/2;if(DRAG===small)DRAG=big;H.splice(H.indexOf(small),1);WAVES.push({x:big.x,y:big.y,t:performance.now(),R:holeR(big)});boom();toast(\`💥 \${small.name} and \${big.name} MERGED! Gravity waves! 🌊\`);dirty=true;return}}}
+let dirty=false;setInterval(()=>{if(dirty){dirty=false;save()}stats()},800);
+/* ---------- drawing ---------- */
+function drawHole(h,t){const R=holeR(h),c=h.col==='orange'?PLASMA.orange:PLASMA[h.col]||PLASMA.orange;X.save();X.translate(h.x,h.y);
+ const g=X.createRadialGradient(0,0,R*.6,0,0,R*3.4);g.addColorStop(0,c+'aa');g.addColorStop(.35,c+'44');g.addColorStop(1,'#00000000');X.fillStyle=g;X.beginPath();X.arc(0,0,R*3.4,0,7);X.fill();
+ X.rotate(typeof h.tilt==='number'?h.tilt:(-.17+h.spin*.02));
+ if(h.jets){const ic=typeof h.incl==='number'?h.incl:.27,L=R*6*Math.sqrt(Math.max(.03,1-ic*ic));for(const sg of [-1,1]){const jg=X.createLinearGradient(0,0,0,sg*L);jg.addColorStop(0,'#e8f6ffee');jg.addColorStop(1,'#bfe8ff00');X.fillStyle=jg;X.beginPath();X.moveTo(-R*.06,0);X.lineTo(R*.06,0);X.lineTo(R*.45,sg*L);X.lineTo(-R*.45,sg*L);X.closePath();X.fill()}}
+ const disk=(front)=>{X.save();X.beginPath();if(front)X.rect(-R*6,0,R*12,R*6);else X.rect(-R*6,-R*6,R*12,R*6);X.clip();const cols=['#fff3c4','#ffd27a',c,'#ff7a3d','#e8542a','#8a2a10'];for(let k=0;k<6;k++){const rx=R*1.35+k*R*.36;X.beginPath();X.ellipse(0,0,rx,rx*(typeof h.incl==='number'?h.incl:.27),0,0,7);X.strokeStyle=cols[k];X.globalAlpha=.9-k*.11;X.lineWidth=R*.2;X.setLineDash([R*.7,R*.22]);X.lineDashOffset=-t*(90-k*9)*R/40;X.stroke()}X.restore()};
+ if(!h.nodisk)disk(false);X.globalAlpha=1;X.setLineDash([]);
+ X.beginPath();X.arc(0,0,R*1.12,0,7);X.fillStyle='#fff3c4';X.fill();X.beginPath();X.arc(0,0,R*1.04,0,7);X.fillStyle=c;X.fill();X.beginPath();X.arc(0,0,R,0,7);X.fillStyle='#000';X.fill();
+ if(!h.nodisk)disk(true);X.globalAlpha=1;X.setLineDash([]);X.beginPath();X.arc(0,0,R*1.08,0,7);X.lineWidth=R*.08;X.strokeStyle='#fff3c4';X.stroke();X.restore();X.globalAlpha=1;X.setLineDash([]);
+ const fs=16*Math.min(1.5,.55+.25*Math.log2(R/26+1))/Math.pow(Z,1.1),ny=h.y+R*1.15+fs;X.font='700 '+fs+'px Fredoka, sans-serif';X.textAlign='center';X.lineJoin='round';X.lineWidth=fs*.2;X.strokeStyle='rgba(0,0,0,.75)';X.strokeText(h.name,h.x,ny);X.fillStyle='#fff';X.fillText(h.name,h.x,ny)}
+function draw(now){const t=now/1000;X.fillStyle='#05040f';X.fillRect(0,0,W,Ht);BG.forEach(s=>{X.globalAlpha=s.a;X.fillStyle='#fff';X.fillRect(s.x,s.y,s.r,s.r)});X.globalAlpha=1;X.save();X.translate(W/2,Ht/2);X.scale(Z,Z);X.translate(-W/2,-Ht/2);
+ // gravity waves from merges
+ WAVES=WAVES.filter(w=>{const u=Math.max(0,(now-w.t)/1600);if(u>1)return false;for(let k=0;k<3;k++){const wr=w.R||26,r=(u+k*.12)*Math.max(Math.max(W,Ht)/Z,wr*14);X.beginPath();X.arc(w.x,w.y,r,0,7);X.strokeStyle=\`rgba(180,160,255,\${(1-u)*.6})\`;X.lineWidth=(3/Z+wr*.3)*(1-u*.5);X.stroke()}return true});
+ // trails + things (only the ones you can see, so it stays fast)
+ const vx0=W/2-W/(2*Z)-60/Z,vx1=W/2+W/(2*Z)+60/Z,vy0=Ht/2-Ht/(2*Z)-60/Z,vy1=Ht/2+Ht/(2*Z)+60/Z,vis=o=>o.x>vx0&&o.x<vx1&&o.y>vy0&&o.y<vy1;
+ O.forEach(o=>{o.tr.push(o.x,o.y);if(o.tr.length>(o.k==='comet'?40:12))o.tr.splice(0,2);if(Z<.15||!vis(o))return;X.beginPath();for(let i=0;i<o.tr.length;i+=2)i?X.lineTo(o.tr[i],o.tr[i+1]):X.moveTo(o.tr[i],o.tr[i+1]);X.strokeStyle=o.k==='comet'?'#9fd8ff88':'#ffffff22';X.lineWidth=o.k==='comet'?4:2;X.stroke()});
+ X.textAlign='center';X.textBaseline='middle';
+ H.forEach(h=>{const sr=holeR(h)*Z;if(sr>=1.5){drawHole(h,t);return}const c=PLASMA[h.col]||PLASMA.orange;X.beginPath();X.arc(h.x,h.y,3/Z,0,7);X.fillStyle='#000';X.fill();X.lineWidth=1.2/Z;X.strokeStyle=c;X.stroke();
+  const fs=16*Math.min(1.5,.55+.25*Math.log2(holeR(h)/26+1))/Math.pow(Z,1.1),ny=h.y+3/Z+fs;X.font='700 '+fs+'px Fredoka, sans-serif';X.textAlign='center';X.lineJoin='round';X.lineWidth=fs*.2;X.strokeStyle='rgba(0,0,0,.75)';X.strokeText(h.name,h.x,ny);X.fillStyle='#fff';X.fillText(h.name,h.x,ny)});
+ let lastF='';O.forEach(o=>{if(!vis(o))return;let sc=1;for(const h of H){const d=Math.hypot(h.x-o.x,h.y-o.y),R=holeR(h);if(d<R*2.2)sc=Math.min(sc,Math.max(.35,(d-R*.8)/(R*1.4)))}
+  if(o.sz*sc*Z<4){const dr=Math.max(.55,o.sz*sc*Z*.18)/Z;X.fillStyle=DOTCOL[o.k]||'#ffd84a';X.beginPath();X.arc(o.x,o.y,dr,0,7);X.fill();return}
+  const f=Math.round(o.sz*sc)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';if(f!==lastF){X.font=f;lastF=f}
+  X.save();X.translate(o.x,o.y);X.rotate(o.rot);X.fillText(o.e,0,0);X.restore()});
+ FLASH=FLASH.filter(f=>{const u=Math.max(0,(now-f.t)/350);if(u>1)return false;const fr=f.R||26;X.beginPath();X.arc(f.x,f.y,Math.max(20+u*30,fr*(.55+u*.75)),0,7);X.strokeStyle=\`rgba(255,240,200,\${1-u})\`;X.lineWidth=Math.max(3,fr*.07)*(1-u*.4);X.stroke();return true});
+ // fling arrow
+ if(FL&&FL.moved){X.beginPath();X.moveTo(FL.x,FL.y);X.lineTo(FL.cx,FL.cy);X.strokeStyle='#ffd84a';X.lineWidth=3;X.setLineDash([8,6]);X.stroke();X.setLineDash([]);X.font='28px "Apple Color Emoji","Segoe UI Emoji",sans-serif';X.fillText(THINGS[TOOL][0],FL.x,FL.y)}
+ X.restore();if(PAUSED){X.fillStyle='#0008';X.fillRect(0,0,W,Ht);X.fillStyle='#fff';X.font='700 34px Fredoka, sans-serif';X.fillText('⏸️ Paused',W/2,Ht/2)}}
+function loop(now){requestAnimationFrame(loop);if(window.__off)return;try{if(!PAUSED)step();draw(now)}catch(e){}}
+/* ---------- conducting: touch & drag ---------- */
+let DRAG=null,FL=null,downAt=null;
+function pt(e){const r=cv.getBoundingClientRect();const sx=(e.clientX-r.left)*W/r.width,sy=(e.clientY-r.top)*Ht/r.height;return[(sx-W/2)/Z+W/2,(sy-Ht/2)/Z+Ht/2]}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pt(e);downAt={x,y,t:performance.now()};
+ const hit=H.slice().reverse().find(h=>Math.hypot(h.x-x,h.y-y)<Math.max(40/Z,holeR(h)*1.3));
+ if(hit&&TOOL==='storm'){storm(40,hit);downAt=null;return}
+ if(hit){DRAG=hit;DRAG.ox=x-hit.x;DRAG.oy=y-hit.y;snd(300,.1,'triangle',.03);return}
+ if(TOOL==='hole'){const h=newHole(x,y);snd(90,.4,'sine',.12);toast(\`🕳️ \${h.name} appeared!\`);downAt=null;return}
+ if(TOOL==='storm'){storm(40);downAt=null;return}
+ FL={x,y,cx:x,cy:y,moved:false}});
+cv.addEventListener('pointermove',e=>{const[x,y]=pt(e);if(DRAG){const now=performance.now();DRAG.tv=DRAG.tv||[];DRAG.tv.push([x,y,now]);while(DRAG.tv.length>5)DRAG.tv.shift();DRAG.x=x-DRAG.ox;DRAG.y=y-DRAG.oy;return}if(FL){FL.cx=x;FL.cy=y;if(Math.hypot(x-FL.x,y-FL.y)>12/Z)FL.moved=true}});
+function up(e){const[x,y]=pt(e);
+ if(DRAG){const h=DRAG;DRAG=null;
+  // throw it: a quick swipe and let go launches the black hole
+  const tv=h.tv||[];h.tv=null;if(tv.length>=2){const a=tv[0],b=tv[tv.length-1],ms=Math.max(16,b[2]-a[2]);if(performance.now()-b[2]<120){let vx=(b[0]-a[0])/ms*16.7,vy=(b[1]-a[1])/ms*16.7;const sp=Math.hypot(vx,vy),mx=60/Z;if(sp>mx){vx*=mx/sp;vy*=mx/sp}h.vx=vx;h.vy=vy;if(sp>2)toast('🚀 '+h.name+' launched!')}}
+  if(downAt&&performance.now()-downAt.t<300&&Math.hypot(x-downAt.x,y-downAt.y)<10/Z)holeInfo(h);save();return}
+ if(FL){let vx,vy;if(FL.moved){vx=(FL.x-FL.cx)*.08;vy=(FL.y-FL.cy)*.08}else[vx,vy]=orbitVel(FL.x,FL.y);if(TOOL==='comet'){vx*=1.6;vy*=1.6}newThing(TOOL,FL.x,FL.y,vx,vy);snd(FL.moved?520:800,.08,'triangle',.04);FL=null}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{DRAG=null;FL=null});
+// tons into solar masses (1 solar mass = how much the Sun weighs, about 2 with 27 zeros tons)
+function solarStr(t){const x=(t||0)/2e27;if(x<=0)return '0';if(x>=.01)return x.toLocaleString(undefined,{maximumFractionDigits:2});const d=Math.min(60,Math.ceil(-Math.log10(x))+1);return x.toFixed(d)}
+const gvTxt=h=>{const m=h.gm||1;return Math.abs(m-1)<.01?'normal':m>1?'×'+(+m.toFixed(1))+' stronger':'÷'+(+(1/m).toFixed(1))+' weaker'};const gvPos=h=>Math.round(20+5*Math.log2(h.gm||1));
+function holeInfo(h){over(\`<div style="font-size:48px" class="E">🕳️</div><h3 style="margin:4px">\${h.name}</h3><p>😋 Ate <b>\${h.eaten}</b> things · ⚖️ \${fmtM(h.msun)}<br>📏 Size ×\${(holeR(h)/26).toFixed(2)}</p><p style="margin:6px 0 0">🧲 Gravity: <b id="gvL">\${gvTxt(h)}</b></p><input type="range" id="gv" min="0" max="40" step="1" value="\${gvPos(h)}" aria-label="Gravity" style="width:85%;accent-color:#ffd84a"><p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0"><button class="big" id="hdk" style="background:#3a2f7a;box-shadow:none">\${h.nodisk?'💿 Rings off':'💿 Rings on'}</button><button class="big" id="hjt" style="background:#3a2f7a;box-shadow:none">\${h.jets?'🔦 Jets on':'🔦 Jets off'}</button></p><p style="margin:4px 0 0">🔄 Spin to turn it · drag in to look down on it, out to see it from the side</p><canvas id="tiltDial" width="260" height="260" style="width:130px;height:130px;touch-action:none;display:block;margin:6px auto 6px;cursor:grab"></canvas><p style="margin:0 0 10px"><button class="big" id="hrst" style="background:#3a2f7a;box-shadow:none">↩️ Reset angle</button></p><input class="inp" id="hn" value="\${h.name.replace(/"/g,'&quot;')}"><p style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="big" id="hs">✏️ Rename</button><button class="big" id="hd" style="background:#e2304a;box-shadow:0 4px 0 #8a1a2a">🗑️ Remove</button></p><button class="big" style="background:#555;box-shadow:none" onclick="closeOver()">Close</button>\`);
+ {const dial=$('#tiltDial'),g=dial.getContext('2d'),cur=()=>typeof h.tilt==='number'?h.tilt:(-.17+h.spin*.02),inc=()=>typeof h.incl==='number'?h.incl:.27;
+  const draw=()=>{g.clearRect(0,0,260,260);g.lineWidth=6;g.strokeStyle='#ffd84a';g.beginPath();g.arc(130,130,124,0,7);g.stroke();g.save();g.translate(130,130);g.rotate(cur());
+   g.strokeStyle='#ff9a3d';g.lineWidth=12;g.beginPath();g.ellipse(0,0,95,Math.max(3,95*inc()),0,0,7);g.stroke();
+   g.fillStyle='#000';g.beginPath();g.arc(0,0,30,0,7);g.fill();g.strokeStyle='#fff3c4';g.lineWidth=5;g.beginPath();g.arc(0,0,32,0,7);g.stroke();
+   const hd=36+(1-inc())/.96*88;g.fillStyle='#ffd84a';g.beginPath();g.arc(hd,0,13,0,7);g.fill();g.restore()};
+  draw();let tdn=false;
+  const setA=e=>{const r=dial.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))*260/r.width,dy=(e.clientY-(r.top+r.height/2))*260/r.height;h.tilt=Math.atan2(dy,dx);h.incl=Math.max(.04,Math.min(1,1-(Math.hypot(dx,dy)-36)/88*.96));draw()};
+  dial.onpointerdown=e=>{e.preventDefault();tdn=true;try{dial.setPointerCapture(e.pointerId)}catch(_){}setA(e)};dial.onpointermove=e=>{if(tdn)setA(e)};dial.onpointerup=dial.onpointercancel=()=>{if(tdn){tdn=false;save()}}}
+ $('#hrst').onclick=()=>{delete h.tilt;delete h.incl;save();holeInfo(h);toast('↩️ '+h.name+' is back to its normal angle!')};
+ $('#hdk').onclick=()=>{h.nodisk=!h.nodisk;save();holeInfo(h)};$('#hjt').onclick=()=>{h.jets=!h.jets;save();holeInfo(h)};
+ $('#gv').oninput=e=>{h.gm=Math.pow(2,(+e.target.value-20)/5);$('#gvL').textContent=gvTxt(h);save()};
+ $('#hs').onclick=()=>{h.name=$('#hn').value.trim()||h.name;save();closeOver()};$('#hd').onclick=()=>{H.splice(H.indexOf(h),1);save();closeOver();toast(\`👋 \${h.name} is gone.\`)}}
+/* ---------- toolbar ---------- */
+function tools(){const T=$('#tools');T.innerHTML='';const add=(k,e,n)=>{const b=document.createElement('button');b.className='tool'+(TOOL===k?' sel':'');b.innerHTML=\`<span class="E">\${e}</span>\${n}\`;b.onclick=()=>{TOOL=k;tools();hint()};T.appendChild(b)};
+ add('hole','🕳️','Black hole');Object.entries(THINGS).forEach(([k,[e,n]])=>add(k,e,n));
+ const P=$('#opts');P.innerHTML='';const opt=(h,on,f)=>{const b=document.createElement('button');b.className='tool'+(on?' sel':'');b.innerHTML=h;b.onclick=()=>{f();tools();save()};P.appendChild(b)};
+ opt('<span class="E">🌧️</span>Thing storm',TOOL==='storm',()=>{TOOL='storm';toast('🌧️ Tap a black hole to throw a Thing storm right at it!')});
+ Object.entries(PLASMA).forEach(([k,v])=>opt(\`<span class="sw" style="background:\${v}"></span>plasma\`,PCOL===k,()=>{PCOL=k;toast('🔥 New black holes get this plasma color!')}));
+ opt(\`<span class="E">🧲</span>Gravity \${GSTR===.5?'weak':GSTR===1?'normal':'STRONG'}\`,false,()=>{GSTR=GSTR===.5?1:GSTR===1?2:.5;toast(\`🧲 Gravity is now \${GSTR===.5?'weak':GSTR===1?'normal':'STRONG'}!\`)});
+ opt(\`<span class="E">\${FREE?'🧲':'📌'}</span>\${FREE?'Holes pull each other':'Holes stay put'}\`,false,()=>{FREE=!FREE;if(!FREE)H.forEach(h=>{h.vx=0;h.vy=0})});
+ opt('<span class="E">'+(NOMERGE?'🚫':'💥')+'</span>'+(NOMERGE?'No merging':'Merging on'),false,()=>{NOMERGE=!NOMERGE;toast(NOMERGE?'🚫 Black holes bump into each other instead of merging.':'💥 Black holes merge when they touch!')});
+ opt('<span class="E">🧹</span>Clear things',false,()=>{O=[];toast('🧹 All the things are gone!')});
+ opt('<span class="E">💣</span>Clear all',false,()=>{O=[];H=[];named=0;toast('💣 Empty space!')})}
+let hintT=0;function hint(){clearTimeout(hintT);const hl=$('#hint');hl.style.opacity=1;hintT=setTimeout(()=>hl.style.opacity=0,4000);$('#hint').textContent=TOOL==='hole'?'🕳️ Tap empty space to make a black hole · drag a black hole to conduct gravity!':\`\${THINGS[TOOL][0]} Tap to put it in orbit · drag & let go to throw it · drag black holes around!\`}
+function stats(){const tot=H.reduce((a,h)=>a+h.eaten,0),big=H.reduce((a,h)=>!a||holeR(h)>holeR(a)?h:a,null);
+ $('#stats').textContent=(big?'👑 '+big.name+' · ':'')+'🕳️ '+H.length+' · 😋 '+tot+' eaten · ✨ '+O.length+' floating ▾';
+ if(!$('#board').hidden)drawBoard()}
+function drawBoard(){const B=$('#board'),keepTop=B.scrollTop;B.innerHTML='';const hd=document.createElement('h4');hd.textContent='🏆 Black hole scoreboard';B.appendChild(hd);
+ const list=H.slice().sort((a,b)=>holeR(b)-holeR(a));if(!list.length){const p=document.createElement('div');p.className='brow';p.textContent='No black holes yet!';B.appendChild(p)}
+ list.forEach((h,i)=>{const r=document.createElement('div');r.className='brow';
+  const rk=document.createElement('span');rk.className='rk';rk.textContent=['🥇','🥈','🥉'][i]||String(i+1);
+  const nm=document.createElement('span');nm.className='nm';nm.textContent=h.name;
+  const sc=document.createElement('span');sc.className='sc';sc.textContent='😋 '+h.eaten+' · 📏 ×'+(holeR(h)/26).toFixed(1);
+  const go=document.createElement('button');go.className='bring';go.textContent='📍';go.setAttribute('aria-label','Bring '+h.name+' back to the middle');
+  go.onclick=()=>{h.x=W/2+(Math.random()-.5)*60;h.y=Ht/2+(Math.random()-.5)*60;h.vx=0;h.vy=0;save();toast('📍 '+h.name+' is back in the middle!')};
+  r.append(rk,nm,sc,go);B.appendChild(r)});B.scrollTop=keepTop}
+$('#stats').onclick=()=>{const B=$('#board');B.hidden=!B.hidden;if(!B.hidden)drawBoard()};
+$('#pauseB').onclick=()=>{PAUSED=!PAUSED;$('#pauseB').textContent=PAUSED?'▶️':'⏸️'};
+$('#helpB').onclick=help;
+function help(){over(\`<div class="E" style="font-size:46px">🕳️🎼</div><h3 style="margin:6px">Gravity Conductor</h3><p style="text-align:left;line-height:1.45">You control gravity! 🎼<br>🕳️ <b>Make black holes</b> anywhere.<br>🤏 <b>Drag a black hole</b> and everything follows its pull.<br>👆 <b>Tap</b> with a thing to put it in orbit, or <b>drag and let go</b> to throw it.<br>😋 Black holes <b>eat</b> things and <b>grow</b>.<br>💥 When two black holes touch, they <b>merge</b> and make gravity waves!<br>👆 Tap a black hole to see what it ate or rename it.</p><button class="big" onclick="closeOver()">Let’s conduct! 🎼</button>\`)}
+/* ---------- start ---------- */
+resize();
+if(SV){PCOL=SV.PCOL||'orange';GSTR=SV.GSTR||1;NOMERGE=!!SV.NOMERGE;FREE=SV.FREE!==false;named=SV.named||0;(SV.H||[]).forEach(h=>H.push({x:SV.v===2?W/2+(+h.cx||0):h.x*W,y:SV.v===2?Ht/2+(+h.cy||0):h.y*Ht,vx:0,vy:0,col:h.col,eaten:h.eaten||0,size:h.size??h.eaten??0,gm:h.gm||1,jets:!!h.jets,nodisk:!!h.nodisk,tilt:typeof h.tilt==='number'?h.tilt:undefined,incl:typeof h.incl==='number'?h.incl:undefined,tons:h.tons||0,msun:fixMass(h,SV.massV),name:h.name,spin:Math.random()*6}))}
+if(!H.length){named=0;newHole(W/2,Ht/2,'Phoenix A*');named=1}
+tools();hint();stats();requestAnimationFrame(loop);if(!SV)setTimeout(help,300);
+<\/script>
+</body>
+</html>
+`;
+const $=q=>document.querySelector(q);const rnd=a=>a[Math.floor(Math.random()*a.length)];let KEY='blackhole-save-1';const slotKey=n=>'blackhole-save-'+n;let SLOT=1;
+// move an older single save into Save 1
+try{if(!localStorage.getItem(slotKey(1))&&localStorage.getItem('blackhole-v1'))localStorage.setItem(slotKey(1),localStorage.getItem('blackhole-v1'))}catch(e){}
+const PCOL={orange:'#ff8a3d',gold:'#ffc94a',red:'#ff4b3a',pink:'#ff6fb5',purple:'#a274ff',blue:'#4aa8ff',teal:'#2fd6c6',green:'#5fd35f',white:'#f4f1ff'};
+const STICK={sparkle:['✨','Sparkles'],crystal:['💎','Crystal'],ice:['🧊','Ice'],astro:['🧑‍🚀','Astronaut'],rock:['🪨','Space rock'],ufo:['🛸','UFO'],sat:['🛰️','Satellite'],rocket:['🚀','Rocket'],comet:['☄️','Comet'],moon:['🌙','Moon'],earth:['🌍','Earth'],planet:['🪐','Planet'],sun:['☀️','Sun'],star:['⭐','Star']};
+const KINDS={stellar:['⚫','Stellar-mass black hole',1],super:['🌌','Supermassive',1.3],ultra:['👑','Ultramassive',1.45],slab:['🤯','SLAB (stupendously large)',1.6]};
+const ACOL={green:'#5fd35f',lime:'#b6f04a',blue:'#4aa8ff',purple:'#a274ff',pink:'#ff79b0',orange:'#ff9b45',yellow:'#ffd84a',teal:'#2fd6c6',red:'#ff5a5a'};
+const BODY={round:'Round',tall:'Tall',blob:'Blobby',square:'Square',star:'Star'};
+const MOVES={walk:['🚶','Walk'],crawl:['🐛','Crawl'],jump:['🦘','Jump'],fly:['🛸','Fly'],swim:['🏊','Swim']};
+const freshS=()=>({p:{type:'stellar',col:'orange',st:[],rings:true,ringCol:'gold',moons:0,name:''},a:{body:'round',col:'green',eyes:[[40,40],[60,40]],ant:2,arms:2,legs:2,move:'walk',name:''},broken:false,stars:0});
+function readSlot(n){try{const v=JSON.parse(localStorage.getItem(slotKey(n)));return v&&v.p&&v.a?v:null}catch(e){return null}}
+function fixS(){if(S.p.type==='quasar'){S.p.type='super';S.p.quasar=true}if(!KINDS[S.p.type])S.p.type='stellar';if(!PCOL[S.p.col])S.p.col='orange';if(!S.p.st)S.p.st=[];S.p.st=S.p.st.filter(z=>STICK[z.t]);S.eaten=S.eaten||0;S.stars=S.stars||0}
+let S=freshS();
+let VISIT=null;fixS();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(VISIT?{...VISIT.home,stars:S.stars}:S))}catch(e){}}
+let AC=null;function snd(f,d=.15,t='sine',v=.05,dl=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+dl;o.type=t;o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
+const ding=()=>{snd(1320,.12,'triangle',.06);snd(1760,.18,'triangle',.05,.08)};const yay=()=>[523,659,784,1047].forEach((f,i)=>snd(f,.16,'triangle',.05,i*.08));const buzz=()=>snd(160,.18,'square',.03);const pop=()=>snd(500+Math.random()*400,.08,'sine',.06);
+const blip=()=>{snd(880,.06,'square',.03);snd(1320,.08,'square',.03,.06)};
+let sayT;function say(t){const s=$('#say');s.textContent=t;s.style.opacity=1;clearTimeout(sayT);sayT=setTimeout(()=>s.style.opacity=0,3000)}
+function over(h){$('#over').innerHTML=`<div class="card">${h}</div>`;$('#over').classList.add('on')}
+function closeOver(){$('#over').classList.remove('on')}
+const esc=t=>String(t||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const hasWater=()=>false;
+/* ---------- tabs ---------- */
+let TAB='build';
+function tab(t){if(VISIT&&t!=='play')endVisit();if(t==='code')drawCode();if(t==='play'&&S.a.move==='swim'&&!hasWater()){S.a.move='walk'}if(t==='friends'){cnInit();renderFriends();if((CN.role==='host'&&M&&M.ph!=='over')||(CN.role==='guest'&&CN.snap&&CN.snap.ph!=='over'))showArena(true)}if(t==='conduct'){const nm=(S.p.name||'My Black Hole').trim()||'My Black Hole',k=SLOT+'|'+nm,fr=$('#gcFrame');if(fr.dataset.k!==k){fr.dataset.k=k;fr.srcdoc=gcDoc(nm)}}try{$('#gcFrame').contentWindow.__off=t!=='conduct'}catch(e){}TAB=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===t));if(t==='build')drawBuild();if(t==='alien')drawAlien();if(t==='play')startPlay();else stopPlay()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#toAlien').onclick=()=>tab('alien');$('#toPlay').onclick=()=>tab('play');
+/* ---------- the black hole ---------- */
+function stars(n,w,h,seed=1){let s='';for(let i=0;i<n;i++){const x=(i*137.5*seed)%w,y=(i*91.3+seed*17)%h;s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%7?1:1.8}" fill="#fff" opacity="${.4+(i%5)/8}"/>`}return s}
+// The kind you pick is only where your black hole STARTS. As it eats it grows into the next kind,
+// so an overfed stellar black hole really becomes supermassive, then ultramassive, then a SLAB.
+const START={stellar:1,super:2,ultra:4,slab:8};
+const growthT=()=>(START[S.p.type]||1)*(1+Math.sqrt(Math.max(0,(S.eaten||0)-(S.sizeFrom||0)))*.04);
+const catOf=T=>T<2?'stellar':T<4?'super':T<8?'ultra':'slab';
+function sizeMult(){const T=growthT();if(T>=8)return 2.5*(1+.1*Math.log2(T/8));const st=[[1,1],[2,1.4],[4,1.9],[8,2.5]];for(let i=0;i<3;i++){const[a,ma]=st[i],[b,mb]=st[i+1];if(T<b)return ma+(mb-ma)*Math.max(0,T-a)/(b-a)}return 2.5}
+const holeR=(R)=>R*.5*sizeMult();
+function checkCat(){const c=catOf(growthT()),order=['stellar','super','ultra','slab'];if(!S.cat){S.cat=c;return}if(order.indexOf(c)>order.indexOf(S.cat)){S.cat=c;save();yay();say({super:'🌌 It ate so much that it grew into a SUPERMASSIVE black hole!',ultra:'👑 WOW! It grew into an ULTRAMASSIVE black hole!',slab:'🤯 INCREDIBLE! It grew into a SLAB, a stupendously large black hole!'}[c])}else if(c!==S.cat){S.cat=c;save()}}
+// when the black hole gets huge, zoom out so you can still see it grow
+const ZK=()=>Math.min(1,2.6/sizeMult());
+const zoomWrap=(svg,cx,cy)=>{const k=ZK();return k<1?`<g transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${svg}</g>`:svg};
+function planetSVG(cx,cy,R,withStars){const p=S.p,dc=PCOL[p.col],r=holeR(R),q=!!p.quasar,jets=p.moons>0;let h=withStars?stars(70,500,400):'';
+ const id='g'+Math.round(cx)+'_'+Math.round(cy);
+ h+=`<defs><radialGradient id="${id}glow"><stop offset="0" stop-color="${dc}" stop-opacity="${q?.95:.6}"/><stop offset=".45" stop-color="${dc}" stop-opacity="${q?.35:.18}"/><stop offset="1" stop-color="${dc}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${id}jet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8ff" stop-opacity="0"/><stop offset="1" stop-color="#e8f6ff" stop-opacity=".9"/></linearGradient>
+ <clipPath id="${id}top"><rect x="-2000" y="-2000" width="5000" height="${cy+2000}"/></clipPath><clipPath id="${id}bot"><rect x="-2000" y="${cy}" width="5000" height="5000"/></clipPath></defs>`;
+ h+=`<circle cx="${cx}" cy="${cy}" r="${r*(q?3.4:2.6)}" fill="url(#${id}glow)"/>`;
+ if(jets){const L=r*(q?4.2:3);h+=`<polygon points="${cx-r*.05},${cy} ${cx+r*.05},${cy} ${cx+r*.3},${cy-L} ${cx-r*.3},${cy-L}" fill="url(#${id}jet)"/><polygon points="${cx-r*.05},${cy} ${cx+r*.05},${cy} ${cx+r*.3},${cy-L} ${cx-r*.3},${cy-L}" fill="url(#${id}jet)" transform="rotate(180 ${cx} ${cy})"/>`}
+ const disk=(part)=>p.rings?`<ellipse cx="${cx}" cy="${cy}" rx="${r*2.5}" ry="${r*.55}" fill="none" stroke="${dc}" stroke-width="${r*.42}" opacity=".9" clip-path="url(#${id}${part})"/><ellipse cx="${cx}" cy="${cy}" rx="${r*2.5}" ry="${r*.55}" fill="none" stroke="#fff" stroke-width="${r*.08}" opacity=".55" clip-path="url(#${id}${part})"/>`:'';
+ h+=disk('top');
+ if(p.rings)h+=`<ellipse cx="${cx}" cy="${cy-r*.05}" rx="${r*1.32}" ry="${r*1.2}" fill="none" stroke="${dc}" stroke-width="${r*.2}" opacity=".75" clip-path="url(#${id}top)"/>`;
+ h+=`<circle cx="${cx}" cy="${cy}" r="${r*1.07}" fill="none" stroke="${dc}" stroke-width="${r*.1}" opacity=".95"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#000"/>`;
+ h+=disk('bot');
+ const sc=R/150;h+=p.st.map(st=>`<text x="${cx+st.x*sc}" y="${cy+st.y*sc}" font-size="${28*sc}" transform="rotate(${Math.atan2(st.y/.45,st.x)*57.3+90} ${cx+st.x*sc} ${cy+st.y*sc})" text-anchor="middle" dominant-baseline="central">${STICK[st.t][0]}</text>`).join('');
+ return h}
+// long names shrink to fit instead of running off the edge
+function nameText(n,x,y,w,fs){const f=Math.max(6,Math.min(fs,w/(n.length*.58)));const squeeze=n.length*.58*f>w*.8?` textLength="${w}" lengthAdjust="spacingAndGlyphs"`:'';return`<text x="${x}" y="${y}" font-size="${f}" text-anchor="middle" fill="#fff"${squeeze}>${esc(n)}</text>`}
+let STK='star';
+function drawBuild(){checkCat();$('#pSvg').innerHTML=stars(70,500,400)+zoomWrap(planetSVG(250,200,150,false),250,200)+`<text x="14" y="26" font-size="15" fill="#fff" opacity=".85">📏 ${KINDS[catOf(growthT())][1]} · size ×${growthT().toFixed(2)}</text>`+nameText(S.p.name||'My Black Hole',250,390,470,18);$('#pName').value=S.p.name;
+ const pal=(sel,items)=>{const P=$(sel);P.innerHTML='';items.forEach(([h,on,f])=>{const b=document.createElement('button');if(on)b.classList.add('sel');b.innerHTML=h;b.onclick=()=>{f();pop();save();drawBuild()};P.appendChild(b)})};
+ pal('#pType',Object.entries(KINDS).map(([k,[e,n]])=>[`<span class="E">${e}</span>${n}`,catOf(growthT())===k,()=>{S.p.type=k;S.sizeFrom=S.eaten||0;S.cat=k;save();say({stellar:'⚫ A stellar-mass black hole: made when a giant star collapses!',super:'🌌 Supermassive! Millions of times heavier than the Sun.',quasar:'💥 A quasar: a hungry supermassive black hole that glows brighter than a whole galaxy!',ultra:'👑 Ultramassive! More than 10 billion Suns.',slab:'🤯 A SLAB: more than 100 billion Suns! It barely fits on the screen!'}[k])}]));
+ pal('#pCol',Object.entries(PCOL).map(([k,v])=>[`<span class="sw" style="background:${v}"></span>`,S.p.col===k,()=>{S.p.col=k}]));
+ pal('#pStick',Object.entries(STICK).map(([k,[e,n]])=>[`<span class="E">${e}</span>${n}`,STK===k,()=>{STK=k;$('#step').innerHTML=`Now tap anywhere in space to put a <b>${e} ${n}</b> there!`}]));
+ pal('#pRing',[[`<span class="E">💿</span>${S.p.rings?'Glowing disk on':'Glowing disk off'}`,S.p.rings,()=>S.p.rings=!S.p.rings],[`<span class="E">🔦</span>${S.p.moons?'Jets on':'Jets off'}`,S.p.moons>0,()=>S.p.moons=S.p.moons?0:1],[`<span class="E">💥</span>${S.p.quasar?'Quasar on':'Quasar off'}`,!!S.p.quasar,()=>{S.p.quasar=!S.p.quasar;if(S.p.quasar)say('💥 Quasar on! It’s gobbling so much gas that it glows brighter than a whole galaxy!')}]])}
+$('#pSvg').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),zk=ZK(),x=((e.clientX-r.left)/r.width*500-250)/zk,y=((e.clientY-r.top)/r.height*400-200)/zk;const d=Math.hypot(x,y);if(d<holeR(150)*1.05){S.eaten=(S.eaten||0)+1;save();snd(220,.3,'sawtooth',.04);say(`🕳️ GULP! ${STICK[STK][0]} fell into the black hole and is gone forever! (${S.eaten} eaten)`);drawBuild();return}S.p.st.push({t:STK,x:Math.round(x),y:Math.round(y)});pop();save();drawBuild()});
+$('#undo').onclick=()=>{S.p.st.pop();save();drawBuild()};$('#clr').onclick=()=>{S.p.st=[];save();drawBuild()};$('#pName').oninput=e=>{S.p.name=e.target.value;save();$('#title').textContent='🕳️ '+(S.p.name||'Planet')};
+/* ---------- the alien ---------- */
+function alienSVG(a,o={}){const c=ACOL[a.col],t=o.t||0;const bob=o.bob||0;let h='';const dark='#0003';
+ // antennas
+ for(let i=0;i<a.ant;i++){const x=a.ant===1?50:35+i*30/(a.ant-1);h+=`<path d="M${x} 24 Q${x+(x<50?-6:6)} ${10+Math.sin(t*4+i)*2} ${x+(x<50?-8:8)} 6" stroke="${c}" stroke-width="3" fill="none"/><circle cx="${x+(x<50?-8:8)}" cy="6" r="4" fill="#ffd84a"/>`}
+ // legs
+ const L=a.legs;for(let i=0;i<L;i++){const x=L===1?50:28+i*44/(L-1);const sw=o.walk?Math.sin(t*10+i*Math.PI)*5:0;h+=`<path d="M${x} 78 L${x+sw} 92" stroke="${c}" stroke-width="6" stroke-linecap="round"/><ellipse cx="${x+sw}" cy="94" rx="5" ry="3" fill="${dark}"/>`}
+ // arms
+ const A=a.arms;for(let i=0;i<A;i++){const side=i%2?1:-1,row=Math.floor(i/2);const wave=Math.sin(t*6+i)*8;h+=`<path d="M${50+side*26} ${50+row*12} Q${50+side*40} ${44+row*12+wave} ${50+side*44} ${36+row*12+wave}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+ // body
+ const b=a.body;if(b==='round')h+=`<circle cx="50" cy="52" r="30" fill="${c}"/>`;else if(b==='tall')h+=`<rect x="28" y="18" width="44" height="66" rx="22" fill="${c}"/>`;else if(b==='square')h+=`<rect x="22" y="24" width="56" height="56" rx="10" fill="${c}"/>`;else if(b==='star'){let p='';for(let i=0;i<10;i++){const an=-Math.PI/2+i*Math.PI/5,r=i%2?18:36;p+=`${50+Math.cos(an)*r},${54+Math.sin(an)*r} `}h+=`<polygon points="${p}" fill="${c}" stroke-linejoin="round" stroke="${c}" stroke-width="6"/>`}else h+=`<path d="M22 64 Q16 30 44 24 Q74 16 80 46 Q86 78 58 82 Q28 88 22 64Z" fill="${c}"/>`;
+ h+=`<ellipse cx="42" cy="36" rx="8" ry="5" fill="#fff" opacity=".25"/>`;
+ // rosy cheeks + mouth
+ h+=`<ellipse cx="34" cy="60" rx="6" ry="3.5" fill="#ff7aa2" opacity=".7"/><ellipse cx="66" cy="60" rx="6" ry="3.5" fill="#ff7aa2" opacity=".7"/><path d="M42 64 Q50 71 58 64" stroke="#2b1d22" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ // eyes — anywhere you put them!
+ const blink=o.blink;a.eyes.forEach(([x,y])=>{h+=blink?`<path d="M${x-5} ${y} Q${x} ${y+3} ${x+5} ${y}" stroke="#2b1d22" stroke-width="2" fill="none"/>`:`<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" stroke="#2b1d22" stroke-width="1.2"/><circle cx="${x+1}" cy="${y+1}" r="3.4" fill="#2b1d22"/><circle cx="${x+2}" cy="${y-.5}" r="1.2" fill="#fff"/>`});
+ return`<svg viewBox="0 0 100 100"><g transform="translate(0 ${bob})">${h}</g></svg>`}
+function drawAlien(){const a=S.a;$('#aSvg').innerHTML=stars(25,100,100,3)+alienSVG(a).replace(/^<svg[^>]*>|<\/svg>$/g,'');$('#eyeN').textContent=`👀 ${a.eyes.length} eye${a.eyes.length===1?'':'s'}`;$('#aName').value=a.name;
+ const pal=(sel,items)=>{const P=$(sel);P.innerHTML='';items.forEach(([h,on,f,dis])=>{const b=document.createElement('button');if(on)b.classList.add('sel');if(dis)b.disabled=true;b.innerHTML=h;b.onclick=()=>{f();pop();save();drawAlien()};P.appendChild(b)})};
+ pal('#aBody',Object.entries(BODY).map(([k,n])=>[n,a.body===k,()=>a.body=k]));
+ pal('#aCol',Object.entries(ACOL).map(([k,v])=>[`<span class="sw" style="background:${v}"></span>`,a.col===k,()=>a.col=k]));
+ pal('#aParts',[[`<span class="E">📡</span>Antennas: ${a.ant}`,false,()=>a.ant=(a.ant+1)%4],[`<span class="E">💪</span>Arms: ${a.arms}`,false,()=>a.arms=(a.arms+2)%6],[`<span class="E">🦵</span>Legs: ${a.legs}`,false,()=>a.legs=(a.legs+1)%7]]);
+ const water=hasWater();pal('#aMove',Object.entries(MOVES).map(([k,[e,n]])=>[`<span class="E">${e}</span>${n}${k==='swim'&&!water?'<small>needs water</small>':''}`,a.move===k,()=>a.move=k,k==='swim'&&!water]))}
+$('#aSvg').addEventListener('pointerdown',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;if(S.a.eyes.length>=12){say('That’s a LOT of eyes! 👀 (12 is the most)');return}S.a.eyes.push([Math.round(x),Math.round(y)]);blip();if(y>74)say('😂 An eye on its bottom!');save();drawAlien()});
+$('#eyeClr').onclick=()=>{S.a.eyes=[];save();drawAlien()};$('#aName').oninput=e=>{S.a.name=e.target.value;save()};
+/* ---------- visit the black hole ---------- */
+const GROUND=360,HX=450,HY=225,PR=150;let P=null,RAF=0,KEYS={};
+// stuff is spread out all around the black hole, from close in to the edges of space
+function spreadD(){const r=holeR(PR),lo=r*1.4,hi=Math.max(lo+60,Math.min(440,r*3.8));return lo+Math.sqrt(Math.random())*(hi-lo)}
+function startPlay(){const r=holeR(PR);
+ P={bgKey:null,orbG:null,x:HX-(HX-110)/ZK(),y:225,vx:0,vy:0,face:1,mode:'space',t0:performance.now(),guests:[],spag:0,starsC:[],orb:[],knock:performance.now()+20000+Math.random()*15000};
+ if(VISIT)P.guests.push(guest(VISIT.friend.a,VISIT.friend.a.name||VISIT.owner+'’s alien',VISIT.owner));
+ // your stickers orbit around the black hole
+ P.orb=S.p.st.map(st=>{const d=Math.max(r*1.2,Math.hypot(st.x,st.y/.45)),a=Math.atan2(st.y/.45,st.x);return{t:st.t,d0:d,d,a}});
+ for(let i=0;i<12;i++)P.starsC.push(newStar());
+ $('#title').textContent='🕳️ '+(S.p.name||'Black hole');acts();cancelAnimationFrame(RAF);let last=0;const f=now=>{if(now-last>33){update(now);render(now);last=now}RAF=requestAnimationFrame(f)};RAF=requestAnimationFrame(f)}
+function newStar(){const zk=ZK(),side=Math.random()<.5,sx=side?Math.random()*900:(Math.random()<.5?20:880),sy=side?(Math.random()<.5?20:430):Math.random()*450;return{x:HX+(sx-HX)/zk,y:HY+(sy-HY)/zk,vx:(Math.random()-.5)*1.2,vy:(Math.random()-.5)*1.2}}
+function stopPlay(){cancelAnimationFrame(RAF);RAF=0}
+function acts(){checkCat();const A=$('#pActs');A.innerHTML='';const B=(t,f,cls='ghost')=>{const b=document.createElement('button');b.className=cls;b.innerHTML=t;b.onclick=f;A.appendChild(b)};
+ B(`⭐ ${S.stars} stars`,()=>say('⭐ Grab stars before the black hole eats them!'));
+ B(`🕳️ ${S.eaten||0} things eaten`,()=>say('🕳️ Everything that falls past the black edge is gone forever.'));
+ if(VISIT)B(`🏠 Go back to my black hole`,()=>{endVisit();startPlay();say('🏠 Home sweet home!')});
+ if(VISIT){$('#pStep').innerHTML=`🚪 You are visiting <b>${esc(VISIT.owner)}</b>’s black hole <b>${esc(S.p.name)}</b>! Say hi to their alien 👋`;return}
+ $('#pStep').innerHTML=`🛸 ${esc(S.a.name||'Your alien')} is ${{walk:'walking',crawl:'crawling',jump:'jumping',fly:'flying',swim:'flying'}[S.a.move]||'flying'} around ${esc(S.p.name||'your black hole')}! ${{walk:'🚶 It stops as soon as you let go.',crawl:'🐛 Slow, but it grips space, so the black hole pulls it less!',jump:'🦘 Every arrow press is a big jump!',fly:'🛸 It glides smoothly.',swim:'🛸 No water in space, so it flies!'}[S.a.move]||''} Grab the ⭐ but don’t get too close! Use ◀ ▶ ⬆️ ⬇️`}
+function curMove(){return'fly'}
+function toStars(){}
+function initDrops(){}
+
+const hold=(id,k)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();KEYS[k]=true;if(k==='u')jumpPress()};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>KEYS[k]=false};hold('#kL','l');hold('#kR','r');hold('#kU','u');hold('#kD','d');
+addEventListener('keydown',e=>{if(TAB!=='play')return;const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',' ':'u'}[e.key];if(m){e.preventDefault();if(m==='u'&&!KEYS.u)jumpPress();KEYS[m]=true}});addEventListener('keyup',e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',' ':'u'}[e.key];if(m)KEYS[m]=false});
+function jumpPress(){}
+function pull(o,k){const dx=HX-o.x,dy=HY-o.y,d=Math.max(20,Math.hypot(dx,dy)),g=k*holeR(PR)/75/(d*d)*900;return[dx/d*g,dy/d*g,Math.hypot(dx,dy)]}
+function update(now){const r=holeR(PR),zk=ZK(),XL=HX-(HX-25)/zk,XR=HX+(875-HX)/zk,YT=HY-(HY-30)/zk,YB=HY+(440-HY)/zk;
+ if(P.spag>0){P.spag-=1;if(P.spag<=0){P.x=HX-(HX-90)/zk;P.y=HY+(80+Math.random()*290-HY)/zk;P.vx=P.vy=0;say('😅 Phew! You popped back out far away.')}return}
+ const mv=S.a.move||'fly',ix=(KEYS.r?1:0)-(KEYS.l?1:0),iy=(KEYS.d?1:0)-(KEYS.u?1:0);if(ix)P.face=ix;let pk=1;
+ if(mv==='walk'){P.vx=P.vx*.6+ix*3.2;P.vy=P.vy*.6+iy*3.2;pk=.8}
+ else if(mv==='crawl'){P.vx=P.vx*.6+ix*1.6;P.vy=P.vy*.6+iy*1.6;pk=.4}
+ else if(mv==='jump'){P.jc=(P.jc||0)-1;if((ix||iy)&&P.jc<=0){P.vx+=ix*7;P.vy+=iy*7;P.jc=18;P.hop=1;snd(600,.1,'square',.03)}P.vx*=.97;P.vy*=.97}
+ else{P.vx+=ix*.45;P.vy+=iy*.45;P.vx*=.94;P.vy*=.94}
+ P.hop=Math.max(0,(P.hop||0)-.08);
+ const [gx,gy,d]=pull(P,pk);P.vx+=gx/zk;P.vy+=gy/zk;P.x+=P.vx/zk;P.y+=P.vy/zk;
+ if(P.x<XL){P.x=XL;P.vx=0}if(P.x>XR){P.x=XR;P.vx=0}if(P.y<YT){P.y=YT;P.vy=0}if(P.y>YB){P.y=YB;P.vy=0}
+ if(d<r*.95){P.spag=45;S.eaten=(S.eaten||0)+1;save();acts();snd(300,.9,'sawtooth',.05);[600,450,300,200].forEach((f,i)=>snd(f,.2,'sine',.05,i*.15));say(`🍝 Oh no! ${S.a.name||'Your alien'} got stretched like spaghetti!`)}
+ if(d<r*2.2&&!P.warn){P.warn=now;say('⚠️ Too close! The black hole is pulling you in! Fly away!')}if(P.warn&&now-P.warn>3000)P.warn=0;
+ // stars drift in
+ P.starsC.forEach((s,i)=>{const [ax,ay,sd]=pull(s,.7);s.vx=(s.vx+ax/zk)*.995;s.vy=(s.vy+ay/zk)*.995;s.x+=s.vx/zk;s.y+=s.vy/zk;
+  if(sd<r){P.starsC[i]=newStar();S.eaten=(S.eaten||0)+1;save();acts();snd(180,.2,'sine',.04)}
+  else if(Math.hypot(s.x-P.x,s.y-(P.y-30/zk))<38/zk){P.starsC[i]=newStar();S.stars++;save();ding();acts()}
+  else if(s.x<XL-65/zk||s.x>XR+65/zk||s.y<YT-70/zk||s.y>YB+50/zk)P.starsC[i]=newStar()});
+ // your stickers orbit and slowly spiral in
+ P.orb.forEach(o=>{o.a+=0.9/Math.pow(o.d/40,1.5)*.05;o.d-=(.25+30/o.d)/zk;if(o.d<r){S.eaten=(S.eaten||0)+1;save();acts();say(`😋 ${S.p.name||'Your black hole'} ate a ${STICK[o.t][0]}! (Don’t worry, it comes back.)`);snd(200,.3,'sawtooth',.03);o.d=spreadD();o.a=Math.random()*6.283}});
+ P.guests.forEach(g=>{if(g.spag>0){g.spag-=1;if(g.spag<=0){g.x=XL+15;g.dir=1;say(`😅 ${g.name} popped back out far away!`)}return}
+  const[gx,gy]=pull(g,.35);g.x+=(g.dir*1.2+gx*6)/zk;if(g.x<XL+15)g.dir=1;if(g.x>XR-15)g.dir=-1;g.y=HY+(120+Math.sin(now/700+g.x*zk/60)*60+(g.name.length%3)*60+gy*6-HY)/zk;
+  if(Math.hypot(HX-g.x,HY-g.y)<r*1.05){g.spag=45;snd(300,.9,'sawtooth',.05);say(`🍝 Oh no! ${g.name} got stretched like spaghetti!`)}});
+ if(!VISIT&&now>P.knock&&!$('#over').classList.contains('on')){P.knock=now+30000+Math.random()*25000;if(P.guests.length<5)knock()}}
+function render(now){const t=now/1000,r=holeR(PR),zk=ZK(),zt=`<g transform="translate(${HX} ${HY}) scale(${zk}) translate(${-HX} ${-HY})">`;
+ // the background and the black hole only get redrawn when they change (that keeps it fast)
+ const bk=zk.toFixed(4)+'|'+r.toFixed(2)+'|'+S.p.col+S.p.rings+S.p.moons+!!S.p.quasar+S.p.type;
+ if(P.bgKey!==bk){P.bgKey=bk;$('#gBg').innerHTML=`<rect width="900" height="450" fill="#05040f"/>${stars(140,900,450,2)}`+zt+planetSVG(HX,HY,PR,false).replace(/<text[^>]*>[^<]*<\/text>/g,'')+'</g>'}
+ // orbiting stickers: the same pieces just move around, instead of being made again every frame
+ const OL=$('#gOrb');if(!P.orbG||P.orbG.parentNode!==OL||P.orbN!==P.orb.length){OL.innerHTML=zt+P.orb.map(o=>`<text text-anchor="middle" dominant-baseline="central">${STICK[o.t][0]}</text>`).join('')+'</g>';P.orbG=OL.firstChild;P.orbN=P.orb.length;P.orbEls=[...P.orbG.children];P.orbZk=zk}
+ if(P.orbZk!==zk){P.orbG.setAttribute('transform',`translate(${HX} ${HY}) scale(${zk}) translate(${-HX} ${-HY})`);P.orbZk=zk}
+ const fsz=26/zk;P.orb.forEach((o,i)=>{const el=P.orbEls[i];if(!el)return;if(el.textContent!==STICK[o.t][0])el.textContent=STICK[o.t][0];const x=HX+Math.cos(o.a)*o.d,y=HY+Math.sin(o.a)*o.d*.45,sq=Math.max(.35,Math.min(1,(o.d-r)/(r*1.5)));el.setAttribute('x',x);el.setAttribute('y',y);el.setAttribute('font-size',fsz);el.setAttribute('opacity',sq);el.setAttribute('transform',`rotate(${o.a*57.3+90} ${x} ${y})`)});
+ let h=zt;
+ P.starsC.forEach(s=>h+=`<text x="${s.x}" y="${s.y}" font-size="${(24+Math.sin(t*4+s.x)*4)/zk}" text-anchor="middle" dominant-baseline="central">⭐</text>`);
+ P.guests.forEach(g=>{const gs=70/zk;let gsx=1,gsy=1,gop=1,grot=0;if(g.spag>0){const k=1-g.spag/45;gsx=Math.max(.05,1-k);gsy=1+k*4;gop=1-k;grot=Math.atan2(HY-g.y,HX-g.x)*57.3-90}h+=`<g opacity="${gop}" transform="translate(${g.x} ${g.y}) rotate(${grot}) scale(${g.dir*gsx} ${gsy})"><ellipse cx="0" cy="4" rx="${gs*.45}" ry="9" fill="#7cf" opacity=".35"/>${alienSVG(g.a,{t,bob:Math.sin(t*3+g.x)*2}).replace('<svg ',`<svg x="${-gs/2}" y="${-gs}" width="${gs}" height="${gs}" `)}</g><text x="${g.x}" y="${g.y-gs-6/zk}" font-size="${13/zk}" text-anchor="middle" fill="#ffd84a">${esc(g.name)}</text>`});
+ const sz=90/zk;let sx=1,sy=1,op=1;if(P.spag>0){const k=1-P.spag/45;sx=Math.max(.05,1-k);sy=1+k*4;op=1-k}
+ const svg=alienSVG(S.a,{t,bob:Math.sin(t*3)*4,blink:(t%4)<.15});
+ h+=`<g opacity="${op}" transform="translate(${P.x} ${P.y}) rotate(${P.spag>0?Math.atan2(HY-P.y,HX-P.x)*57.3-90:Math.max(-20,Math.min(20,P.vx*3))}) scale(${P.face*sx*(S.a.move==='crawl'?1.15:1)} ${sy*(S.a.move==='crawl'?.75:1)*(1+(P.hop||0)*.35)})"><ellipse cx="0" cy="4" rx="${sz*.45}" ry="10" fill="#7cf" opacity=".35"/>${svg.replace('<svg ',`<svg x="${-sz/2}" y="${-sz}" width="${sz}" height="${sz}" `)}</g>`;
+ if(P.spag<=0)h+=`<text x="${P.x}" y="${P.y-sz-8/zk}" font-size="${14/zk}" text-anchor="middle" fill="#fff">⭐ ${esc(S.a.name||S.me||'you')}</text>`;
+ $('#gSvg').innerHTML=h+'</g>'}
+/* ---------- black hole codes ---------- */
+function makeCode(){const p=S.p,a=S.a;const o={v:1,n:S.me||'',p:[p.type,p.col,p.st.map(z=>[z.t,z.x,z.y]),p.rings?1:0,p.ringCol,p.moons,p.name||'',p.quasar?1:0],a:[a.body,a.col,a.eyes,a.ant,a.arms,a.legs,a.move,a.name||'']};return'BH1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function readCode(c){try{c=c.trim().replace(/\s+/g,'');if(!c.startsWith('BH1-'))return null;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(4)))));if(o.v!==1)return null;const[t,col,st,r,rc,m,nm,qz]=o.p,[b,ac,e,an,ar,l,mv,an2]=o.a;if(!PCOL[col]||!ACOL[ac]||!BODY[b])return null;return{owner:o.n||'A friend',p:{type:t==='quasar'?'super':KINDS[t]?t:'stellar',quasar:!!qz||t==='quasar',col,st:st.filter(z=>STICK[z[0]]).map(z=>({t:z[0],x:+z[1],y:+z[2]})),rings:!!r,ringCol:PCOL[rc]?rc:'gold',moons:Math.min(1,+m||0),name:String(nm).slice(0,200)},a:{body:b,col:ac,eyes:e.slice(0,12).map(q=>[+q[0],+q[1]]),ant:Math.min(3,+an||0),arms:Math.min(4,+ar||0),legs:Math.min(6,+l||0),move:MOVES[mv]?mv:'walk',name:String(an2).slice(0,200)}}}catch(err){return null}}
+function drawCode(){$('#myCode').value=makeCode();$('#shareInfo').innerHTML=`Send this code to a friend. They need <b>your black hole’s name: “${esc(S.p.name||'?')}”</b> too!`;$('#vMe').value=S.me||''}
+$('#copyB').onclick=async()=>{const c=$('#myCode').value;try{await navigator.clipboard.writeText(c);ding();say('📋 Copied! Now send it to your friend.')}catch(e){$('#myCode').select();say('Select the code and copy it 📋')}};
+$('#shareB').onclick=async()=>{const c=$('#myCode').value;if(navigator.share){try{await navigator.share({title:'My black hole '+(S.p.name||''),text:`Visit my black hole “${S.p.name}”! Black hole code: ${c}`})}catch(e){}}else{$('#copyB').click()}};
+$('#visitB').onclick=()=>{const me=$('#vMe').value.trim(),pl=$('#vPl').value.trim(),f=readCode($('#vCode').value);if(!me){buzz();say('🙋 Type your nickname first!');return}if(!pl){buzz();say('🕳️ Type your friend’s black hole name!');return}if(!f){buzz();say('🔑 Hmm, that code doesn’t work. Check it again!');return}if(f.p.name.toLowerCase()!==pl.toLowerCase()){buzz();say('❌ That black hole name doesn’t match the code!');return}
+ S.me=me;save();VISIT={home:S,friend:f,owner:f.owner};S={...S,p:f.p,broken:false,eaten:S.eaten};yay();tab('play');VISIT&&acts();over(`<div class="E" style="font-size:52px">🚀🕳️</div><h3>Welcome to ${esc(f.p.name)}!</h3><p>${esc(f.owner)}’s alien <b>${esc(f.a.name||'friend')}</b> says: “Hi ${esc(me)}! 👋”</p><button class="big" onclick="closeOver()">Let’s explore!</button>`)};
+function endVisit(){if(!VISIT)return;S={...VISIT.home,stars:S.stars,eaten:S.eaten};VISIT=null;save();$('#title').textContent='🕳️ '+(S.p.name||'Black hole')}
+const GNAMES=['Bob','Zara','Glorp','Blip','Zib','Norp','Kiki','Fizz','Moop','Twinkle'];
+function randAlien(){return{body:rnd(Object.keys(BODY)),col:rnd(Object.keys(ACOL)),eyes:Array.from({length:1+Math.floor(Math.random()*5)},()=>[25+Math.round(Math.random()*50),25+Math.round(Math.random()*60)]),ant:Math.floor(Math.random()*4),arms:2*Math.floor(Math.random()*3),legs:Math.floor(Math.random()*5),move:rnd(['walk','jump','fly','crawl'])}}
+function guest(a,name,owner){return{a,name,owner,x:200+Math.random()*500,y:GROUND,dir:Math.random()<.5?-1:1}}
+function knock(){const a=randAlien(),name=rnd(GNAMES.filter(n=>!P.guests.some(g=>g.name===n)));[660,660,880].forEach((f,i)=>snd(f,.1,'square',.04,i*.2));
+ const noText=rnd(['No thanks','I didn’t invite him!','I didn’t order him!']);
+ over(`<div class="E" style="font-size:40px">🚪✊ Knock knock!</div><div style="width:110px;margin:6px auto;background:#1b1640;border-radius:16px">${alienSVG(a)}</div><h3>${name} is trying to get into your world!</h3><p>Did you invite ${name}?</p><div class="row"><button class="big" id="kY">✅ Yes, thank you for telling me!</button><button class="big gold" id="kN">❌ ${noText}</button></div>`);
+ $('#kY').onclick=()=>{closeOver();P.guests.push(guest(a,name));yay();say(`👋 ${name} landed near your black hole! “Thanks for letting me in!”`)};$('#kN').onclick=()=>{closeOver();snd(900,.3,'sine',.04);say(`🛸 ${name}: “Oops, sorry! Wrong black hole!” 👋`)}}
+/* ---------- before anything starts ---------- */
+function gate(){over(`<div class="E" style="font-size:52px">🕳️👽</div><h3>Before anything starts…</h3><p>What’s your <b>nickname</b> and your <b>black hole’s name</b>?</p><input class="inp" id="gMe" placeholder="Nickname (not your real name)" value="${esc(S.me||'')}"><p></p><input class="inp" id="gPl" placeholder="Black hole name" value="${esc(S.p.name||'')}"><p><button class="big" id="gGo">🚀 Start!</button></p><button class="ghost" id="gV">🚪 I want to visit a friend’s black hole</button>`);
+ const ok=()=>{const me=$('#gMe').value.trim(),pl=$('#gPl').value.trim();if(!me||!pl){buzz();say('Please type both names! ✏️');return false}S.me=me;S.p.name=pl;save();closeOver();$('#title').textContent='🕳️ '+pl;drawBuild();return true};
+ $('#gGo').onclick=()=>{if(ok())say(`👋 Hi ${S.me}! Let’s build ${S.p.name}!`)};$('#gV').onclick=()=>{if(ok())tab('friends')}}
+/* ---------- start ---------- */
+// the Conduct tab: your black hole is the first one, with your name, and each save file has its own Conduct space
+function gcDoc(nm){const key=SLOT===1?'gravityconductor-v1':'gravityconductor-slot'+SLOT;
+ return GC_OLD.replace("const KEY='gravityconductor-v1';",'const MYNAME='+JSON.stringify(nm).replace(/</g,'\\u003c')+";const KEY='"+key+"';")
+  .replace("if(!H.length){named=0;newHole(W/2,Ht/2,'Phoenix A*');named=1}","if(H.length)H[0].name=MYNAME;else{named=0;newHole(W/2,Ht/2,MYNAME);named=1}")
+  // inside a tab there is no phone notch to dodge, so no extra empty space at the top or bottom
+  .split('env(safe-area-inset-top,0px)').join('0px').split('env(safe-area-inset-bottom,0px)').join('0px')}
+/* ================= 👫 Friends & 🏆 conducting contest (online, invite only) =================
+   Safety, same as Climb High: no list of who is online, you can only invite someone by typing their
+   exact username, they have to say yes, no typing chat (only quick buttons), names are filtered,
+   and the host can send anyone home. */
+const BAD_SUB=JSON.parse(atob('XSJpemFuIiAsInlucm9oIiAsInNlaXR0aXQiICwiYm9vYiIgLCJhbmlnYXYiICwic2luZXAiICwiZHJhdGVyIiAsInVmdHMiICwiZnR3IiAsImZyZWh0b20iICwiZGFlaGtjaWQiICwiZWxvaHNzYSIgLCJkcmF0c2FiIiAsInlzc3VwIiAsIm5yb3AiICwiZXJvaHciICwidHVscyIgLCJ0b2dnYWYiICwiYWdnaW4iICwiZ2dpbiIgLCJ0bnVjIiAsImhjdGFpYiIgLCJoY3RpYiIgLCJ0aHMiICwidGlocyIgLCJrY2YiICwia3VmIiAsImtjdWYiWw==').split('').reverse().join(''));
+const BAD_EXACT=JSON.parse(atob('XSJldGFkIiAsImduaXRhZCIgLCJkbmVpcmZscmlnIiAsImRuZWlyZnlvYiIgLCJmZyIgLCJmYiIgLCJzc2lrIiAsImRla2FuIiAsImVkdW4iICwicG9vcCIgLCJ0dHViIiAsInNrY3VzIiAsImtjdXMiICwiaHNhcnQiICwiYm9vbiIgLCJub3JvbSIgLCJwdXR1aHMiICwiZXRhaCIgLCJ0YWYiICwieWxndSIgLCJyZXNvbCIgLCJ5bW11ZCIgLCJibXVkIiAsInRvaWRpIiAsImRpcHV0cyIgLCJlaWQiICwidW95bGxpayIgLCJsbGlrIiAsInN5ayIgLCJtdWMiICwic3RpdCIgLCJ0aXQiICwic3NpcCIgLCJwYXJjIiAsIm5tYWQiICwibGxlaCIgLCJnYWYiICwiZXBhciIgLCJ5eGVzIiAsInhlcyIgLCJrY29jIiAsImtjaWQiICwiZXNyYSIgLCJzc2EiWw==').split('').reverse().join(''));
+const LEET={'0':'o','1':'i','!':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t','8':'b','9':'g','+':'t'};
+const normWord=w=>w.toLowerCase().split('').map(c=>LEET[c]||c).join('').replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
+function isBadWord(w){const n=normWord(w);if(!n)return false;if(BAD_EXACT.some(b=>n===b.replace(/(.)\1+/g,'$1')))return true;return BAD_SUB.some(b=>n.includes(b.replace(/(.)\1+/g,'$1')))}
+const hasBad=s=>String(s).split(/[\s.,!?;:'"()\-_*~]+/).some(isBadWord)||isBadWord(String(s).replace(/[^A-Za-z0-9@$!]/g,''));
+const cleanName=(n,d)=>{n=String(n||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,200);return !n||hasBad(n)?d:n};
+const N_ADJ=['Sparky','Brave','Zippy','Sunny','Cosmic','Happy','Mighty','Bouncy','Jolly','Speedy','Lucky','Fuzzy','Silly','Turbo','Shiny','Rocket','Wiggly','Super','Mega','Dizzy','Golden','Ninja','Stormy','Frosty','Blazing','Daring','Swift','Epic','Starry','Hyper','Clever','Wild','Chill','Gravity','Orbit','Nova','Quasar','Comet','Plasma','Lunar'];
+const N_NOUN=['Dragon','Otter','Panda','Tiger','Penguin','Fox','Koala','Falcon','Eagle','Owl','Gecko','Narwhal','Llama','Comet','Wizard','Biscuit','Noodle','Sloth','Rocket','Hawk','Phoenix','Goat','Yeti','Badger','Jaguar','Taco','Pickle','Muffin','Cactus','Lemur','Raven','Moose','Dino','Bunny','Kitty','Puppy','Shark','Whale','Gobbler','Vortex'];
+const pickN=a=>a[Math.floor(Math.random()*a.length)];
+const okName=n=>/^[A-Za-z][A-Za-z0-9]{2,15}$/.test(n)&&!hasBad(n);
+function randName(){for(let k=0;k<30;k++){const n=pickN(N_ADJ)+pickN(N_NOUN);if(okName(n))return n}return'Conductor'+Math.floor(10+Math.random()*89)}
+const peerId=n=>'gravcond-'+n.toLowerCase();
+const EMOTES=['👋 Hi!','🍀 Good luck!','😂','😱','💪 Mine is bigger!','GG!'];
+const CN={peer:null,me:null,status:'off',role:null,host:null,hostName:'',guests:{},pend:null,players:[],started:false,pick:0,rate:{},meta:[],snap:null,prev:null,snapT:0};
+
+/* ---------- playing inside the Claude app: use Claude's room instead of PeerJS ----------
+   The room is everyone who has this game open right now (only people the game is shared with).
+   It looks like a PeerJS connection to the rest of the code, so invites, visits and contests work the same. */
+const RM={room:null,myPeer:null,peersBy:{},seen:{},mb:[],seq:0,conns:{},onConn:null,lastSn:{},sn:null,online:[],started:false};
+const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
+function rmPresence(){if(RM.room)RM.room.presence({app:'gc1',u:CN.me||'',mb:RM.mb,sn:RM.sn}).catch(()=>{})}
+function rmConn(user,meta){const h={data:[],close:[],open:[]};const c={peer:user,metadata:meta||{},open:true,_h:h,
+  on(ev,f){(h[ev]||(h[ev]=[])).push(f)},
+  send(m){if(c.open)rmSend(user,m)},
+  close(){if(!c.open)return;rmSend(user,{t:'__close'});c.open=false;if(RM.conns[user]===c)delete RM.conns[user];setTimeout(()=>h.close.forEach(f=>f()),0)}};
+ RM.conns[user]=c;return c}
+// a contest picture is packed small, so it fits in the room's little message box
+function packSnap(m){const f=m.f.slice(0,90).map(a=>a.join(',')).join(';'),h=m.h.map(a=>a.join(',')).join(';');return[m.ph,m.tl,m.wk,m.n,String(m.w||'').slice(0,40),m.wt??-1,h,f].join('|')}
+function unpackSnap(s){const p=String(s).split('|');if(p.length<8)return null;const nums=x=>x?x.split(';').map(r=>r.split(',').map(Number)):[];
+ return{t:'m',ph:['feed','fight','over'].includes(p[0])?p[0]:'feed',tl:+p[1]||0,wk:+p[2]||0,n:+p[3]||1,w:p[4],wt:+p[5],h:nums(p[6]),f:nums(p[7])}}
+function rmSend(to,m){
+ if(m&&m.t==='m'){RM.sn=packSnap(m);rmPresence();return}
+ const js=JSON.stringify(m);if(js.length>2200)return;
+ RM.mb.push([++RM.seq,to,js]);while(RM.mb.length>12||(RM.mb.length>1&&JSON.stringify(RM.mb).length>2300))RM.mb.shift();
+ rmPresence()}
+function rmPeers(ch){
+ for(const p of ch.left){const u=RM.peersBy[p.peer];delete RM.peersBy[p.peer];delete RM.seen[p.peer];if(u&&RM.conns[u]&&!Object.values(RM.peersBy).includes(u)){const c=RM.conns[u];c.open=false;delete RM.conns[u];c._h.close.forEach(f=>f())}}
+ const others=[];
+ for(const p of ch.peers){
+  if(p.sameTab){RM.myPeer=p.peer;continue}
+  const pr=p.presence||{};if(pr.app!=='gc1'||!okName(String(pr.u||'')))continue;
+  const u=String(pr.u);RM.peersBy[p.peer]=u;others.push({u,peer:p.peer});
+  // two people here with the same username: the newer one gets a fresh name
+  if(CN.me&&u.toLowerCase()===CN.me.toLowerCase()&&RM.myPeer&&p.peer<RM.myPeer){const n=randName();CN.me=n;try{localStorage.setItem('gravcond-username',n)}catch(e){}rmPresence();renderFriends();say('😕 Someone here already uses that name, so you got a new one: '+n)}
+  const mb=Array.isArray(pr.mb)?pr.mb:[];
+  if(RM.seen[p.peer]===undefined){RM.seen[p.peer]=mb.reduce((a,e)=>Math.max(a,+e[0]||0),0)}
+  else for(const e of mb){const sq=+e[0]||0;if(sq<=RM.seen[p.peer])continue;RM.seen[p.peer]=sq;if(String(e[1]).toLowerCase()!==(CN.me||'').toLowerCase())continue;
+   let m;try{m=JSON.parse(e[2])}catch(_){continue}if(!m||typeof m!=='object')continue;
+   if(m.t==='__open'){const c=rmConn(u,m.meta);if(RM.onConn)RM.onConn(c);setTimeout(()=>c._h.open.forEach(f=>f()),0)}
+   else if(m.t==='__close'){const c=RM.conns[u];if(c){c.open=false;delete RM.conns[u];c._h.close.forEach(f=>f())}}
+   else{const c=RM.conns[u];if(c)c._h.data.forEach(f=>f(m))}}
+  if(CN.role==='guest'&&CN.hostName===u&&pr.sn&&pr.sn!==RM.lastSn[p.peer]){RM.lastSn[p.peer]=pr.sn;const m=unpackSnap(pr.sn),c=RM.conns[u];if(m&&c)c._h.data.forEach(f=>f(m))}
+ }
+ RM.online=others;updHere()}
+async function rmStart(name){
+ CN.me=name;try{localStorage.setItem('gravcond-username',name)}catch(e){}
+ if(!RM.started){RM.started=true;CN.status='connecting';renderFriends();
+  let room=null;try{room=await window.claude.use('room')}catch(e){}
+  if(!room){CN.mode='peer';cnStart(CN.me,false);return}
+  RM.room=room;
+  CN.peer={connect(id,opts){const want=String(id).replace(/^gravcond-/,''),hit=RM.online.find(o=>o.u.toLowerCase()===want);
+    if(!hit){setTimeout(()=>say('😕 Nobody with that username has the game open right now.'),0);const d=rmConn('__none__');d.open=false;return d}
+    const c=rmConn(hit.u,opts&&opts.metadata);rmSend(hit.u,{t:'__open',meta:opts&&opts.metadata});return c},destroy(){}};
+  RM.onConn=c=>{c.on('data',d=>cnData(c,d));c.on('close',()=>cnClosed(c));
+   c.on('open',()=>{const md=c.metadata||{};if(md.kind!=='invite'||!okName(md.from||'')){c.close();return}
+    if(CN.role||CN.pend){c.send({t:'busy'});setTimeout(()=>c.close(),300);return}
+    CN.pend={c,from:md.from};snd(660,.1,'square',.04);snd(880,.12,'square',.04,.15);
+    over(`<div class="E" style="font-size:46px">🕳️📨</div><h3>${esc(md.from)} invited you to their world!</h3><p>You can visit their black hole and play a conducting contest.</p><p class="row"><button class="big" id="invY">✅ Join</button><button class="ghost" id="invN">No thanks</button></p>`);
+    $('#invY').onclick=acceptInvite;$('#invN').onclick=declineInvite})};
+  room.onPeers(rmPeers,()=>{});
+  CN.status='online'}
+ rmPresence();renderFriends()}
+// the "here now" list (only in the Claude app): people who have this game open right now
+function updHere(){const box=$('#frHere');if(!box)return;
+ const inWorld=new Set((CN.players||[]).map(p=>p.u.toLowerCase()));
+ const list=RM.online.filter((o,i,a)=>a.findIndex(x=>x.u===o.u)===i);
+ box.innerHTML='';
+ if(!list.length){const p=document.createElement('p');p.className='lbl';p.textContent='Nobody else has the game open right now.';box.appendChild(p);return}
+ list.forEach(o=>{const row=document.createElement('div');row.className='row';row.style.cssText='width:100%;justify-content:space-between';
+  const s=document.createElement('span');s.textContent='🟢 '+o.u;row.appendChild(s);
+  if(inWorld.has(o.u.toLowerCase())){const t=document.createElement('span');t.className='lbl';t.textContent='in your world';row.appendChild(t)}
+  else if(CN.role!=='guest'){const b=document.createElement('button');b.className='ghost';b.textContent='📨 Invite';b.onclick=()=>invite(o.u);row.appendChild(b)}
+  box.appendChild(row)})}
+
+function loadPeerLib(){return window.Peer?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function cnStart(name,userPicked){
+ if(CN.mode==='room'){rmStart(name);return}
+ try{await loadPeerLib()}catch(e){CN.status='nolib';renderFriends();return}
+ if(CN.peer){try{CN.peer.destroy()}catch(e){}}
+ CN.status='connecting';renderFriends();
+ let peer;try{peer=new Peer(peerId(name),window.PEEROPTS||{debug:0})}catch(e){CN.status='nolib';renderFriends();return}
+ CN.peer=peer;
+ peer.on('open',()=>{CN.me=name;CN.status='online';try{localStorage.setItem('gravcond-username',name)}catch(e){}renderFriends()});
+ peer.on('error',e=>{
+  if(e.type==='unavailable-id'){if(userPicked)say('😕 Someone online is already "'+name+'". Pick another!');cnStart(randName(),false)}
+  else if(e.type==='peer-unavailable')say('😕 Nobody with that username is online right now.');
+  else if(['network','server-error','socket-error','socket-closed','browser-incompatible','ssl-unavailable'].includes(e.type)){CN.status='nolib';renderFriends()}});
+ peer.on('disconnected',()=>{if(CN.status==='online'){try{peer.reconnect()}catch(e){}}});
+ peer.on('connection',c=>{c.on('data',d=>cnData(c,d));c.on('close',()=>cnClosed(c));
+  c.on('open',()=>{const md=c.metadata||{};if(md.kind!=='invite'||!okName(md.from||'')){c.close();return}
+   if(CN.role||CN.pend){c.send({t:'busy'});setTimeout(()=>c.close(),300);return}
+   CN.pend={c,from:md.from};snd(660,.1,'square',.04);snd(880,.12,'square',.04,.15);
+   over(`<div class="E" style="font-size:46px">🕳️📨</div><h3>${esc(md.from)} invited you to their world!</h3><p>You can visit their black hole and play a conducting contest.</p><p class="row"><button class="big" id="invY">✅ Join</button><button class="ghost" id="invN">No thanks</button></p>`);
+   $('#invY').onclick=acceptInvite;$('#invN').onclick=declineInvite})});
+}
+function cnInit(){if(CN.started)return;CN.started=true;if(inClaude())CN.mode='room';let n=null;try{n=localStorage.getItem('gravcond-username')}catch(e){}if(!n||!okName(n))n=randName();CN.me=n;renderFriends();cnStart(n,false)}
+function invite(name){name=(name||'').trim();
+ if(!okName(name)){say('Usernames are 3 to 16 letters and numbers, like CosmicOtter.');return}
+ if(name.toLowerCase()===(CN.me||'').toLowerCase()){say("That's you! 😄");return}
+ if(CN.status!=='online'){say('📶 Playing with friends only works on your website (like nan.ma).');return}
+ if(CN.role==='guest'){say('You are visiting '+CN.hostName+'. Only they can invite people.');return}
+ if(Object.keys(CN.guests).length>=5){say('Your world is full (6 players max).');return}
+ const c=CN.peer.connect(peerId(name),{metadata:{kind:'invite',from:CN.me},reliable:true});c.on('data',d=>cnData(c,d));c.on('close',()=>cnClosed(c));say('📨 Invite sent to '+name+'!')}
+function acceptInvite(){const p=CN.pend;closeOver();if(!p)return;CN.pend=null;CN.role='guest';CN.host=p.c;CN.hostName=p.from;p.c.send({t:'hello',u:CN.me,hole:pickedHole()});tab('friends');renderFriends()}
+function declineInvite(){const p=CN.pend;closeOver();CN.pend=null;if(p){try{p.c.send({t:'decline',u:CN.me})}catch(e){}setTimeout(()=>p.c.close(),300)}}
+function pickedHole(){const v=CN.pick?readSlot(CN.pick):null,p=v?v.p:(VISIT?VISIT.home.p:S.p);return{name:cleanName(p.name,'My Black Hole'),col:PCOL[p.col]||'#ff8a3d'}}
+const sendAll=(m,ex)=>{for(const[n,c]of Object.entries(CN.guests))if(n!==ex){try{c.send(m)}catch(e){}}};
+const TEAMS=[['🔴','Red','#ff4b4b'],['🔵','Blue','#3a8dff'],['🟢','Green','#3ecf5a']];CN.teams=0;CN.myTeam=0;
+function roster(){CN.players=[{u:CN.me,hole:pickedHole(),team:CN.myTeam},...CN.players.filter(p=>p.u!==CN.me&&CN.guests[p.u])];sendAll({t:'roster',players:CN.players,teams:CN.teams,host:CN.me,inMatch:!!(M&&M.ph!=='over')});renderFriends()}
+function homeCode(){const keep=S;if(VISIT)S=VISIT.home;let c=makeCode();if(CN.mode==='room'&&c.length>1900){const st=S.p.st;let k=st.length;while(k>0&&c.length>1900){k=Math.floor(k*.7);S={...S,p:{...S.p,st:st.slice(0,k)}};c=makeCode()}}S=keep;return c}
+function cnData(c,d){
+ if(!d||typeof d!=='object')return;
+ if(d.t==='hello'&&(!CN.role||CN.role==='host')){const u=String(d.u||'');if(!okName(u)||CN.guests[u]){c.close();return}
+  CN.role='host';CN.guests[u]=c;c._u=u;const h=d.hole||{};CN.players.push({u,team:Object.keys(CN.guests).length%2,hole:{name:cleanName(h.name,'Black hole'),col:/^#[0-9a-f]{6}$/i.test(h.col)?h.col:'#ff8a3d'}});
+  c.send({t:'world',code:homeCode(),host:CN.me});roster();if(M&&M.ph!=='over')c.send({t:'mstart',meta:CN.meta});say('🎉 '+u+' joined your world!');yay();return}
+ if(d.t==='decline'){say('🙅 '+String(d.u||'They')+' said no thanks.');setTimeout(()=>c.close(),200);return}
+ if(d.t==='busy'){say('⏳ They are busy right now. Try again later!');return}
+ if(CN.role==='host'&&c._u){const u=c._u;
+  if(d.t==='team'){const p=CN.players.find(p=>p.u===u);if(p)p.team=Math.max(0,Math.min(2,d.k|0));roster();return}
+  if(d.t==='pick'){const p=CN.players.find(p=>p.u===u),h=d.hole||{};if(p)p.hole={name:cleanName(h.name,'Black hole'),col:/^#[0-9a-f]{6}$/i.test(h.col)?h.col:'#ff8a3d'};roster();return}
+  if(d.t==='drop'||d.t==='drag'){hostInput(u,d);return}
+  if(d.t==='emote'){const i=d.i|0;if(EMOTES[i]){emoteIn(u,i);sendAll({t:'emote',u,i},u)}return}
+  return}
+ if(CN.role==='guest'&&c===CN.host){
+  if(d.t==='world'){CN.hostCode=String(d.code||'').slice(0,20000);const f=readCode(CN.hostCode);if(f)say('🎉 You joined '+CN.hostName+'’s world! Tap 🚀 Visit '+CN.hostName+'’s black hole to see '+f.p.name+'.');renderFriends();return}
+  if(d.t==='roster'){CN.teams=[0,2,3].includes(d.teams)?d.teams:0;CN.players=(d.players||[]).filter(p=>p&&okName(p.u)).slice(0,6).map(p=>({u:p.u,team:Math.max(0,Math.min(2,p.team|0)),hole:{name:cleanName(p.hole&&p.hole.name,'Black hole'),col:/^#[0-9a-f]{6}$/i.test(p.hole&&p.hole.col)?p.hole.col:'#ff8a3d'}}));renderFriends();return}
+  if(d.t==='mstart'){CN.meta=(d.meta||[]).map(h=>({team:Number.isInteger(h.team)&&h.team>=0&&h.team<3?h.team:-1,id:h.id|0,u:String(h.u),name:cleanName(h.name,'Black hole'),col:/^#[0-9a-f]{6}$/i.test(h.col)?h.col:'#ff8a3d'}));CN.snap=null;tab('friends');showArena(true);return}
+  if(d.t==='m'){CN.prev=CN.snap;CN.snap=d;CN.snapT=performance.now();return}
+  if(d.t==='ev'){say(String(d.txt||'').slice(0,90));return}
+  if(d.t==='emote'){emoteIn(String(d.u),d.i|0);return}
+  if(d.t==='kick'){cnLeave('👋 '+CN.hostName+' sent you home.');return}}
+}
+function cnClosed(c){
+ if(CN.role==='host'&&c._u&&CN.guests[c._u]===c){const u=c._u;delete CN.guests[u];CN.players=CN.players.filter(p=>p.u!==u);say('👋 '+u+' left.');if(M){const h=M.holes.find(h=>h.u===u);if(h)h.left=true}if(!Object.keys(CN.guests).length&&!(M&&M.ph!=='over'))CN.role=null;roster()}
+ else if(CN.role==='guest'&&c===CN.host)cnLeave('🔌 '+CN.hostName+'’s world closed.')}
+function cnLeave(msg){if(CN.role==='guest'){const h=CN.host;CN.role=null;CN.host=null;try{h&&h.close()}catch(e){}CN.snap=null;CN.players=[];if(VISIT)endVisit();showArena(false)}if(msg)say(msg);renderFriends()}
+function kick(u){const c=CN.guests[u];if(!c)return;try{c.send({t:'kick'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300)}
+function emote(i){if(!CN.role){say('Invite a friend first!');return}if(CN.role==='host')sendAll({t:'emote',u:CN.me,i});else CN.host.send({t:'emote',i});emoteIn(CN.me,i)}
+function emoteIn(u,i){if(EMOTES[i])say(u+': '+EMOTES[i])}
+
+/* ---------- the friends page ---------- */
+function renderFriends(){const box=$('#frLobby');if(!box)return;
+ const st=CN.status==='online'?(CN.role==='guest'?'🟢 You are in '+esc(CN.hostName)+'’s world':CN.role==='host'?'🟢 Friends are in your world':(CN.mode==='room'?'🟢 Online! Everyone who has this game open right now is listed under Here now.':'🟢 Online! Friends can invite you with your username.')):CN.status==='connecting'?'⏳ Connecting…':(inClaude()?'📴 Playing with friends isn’t available here right now.':'📴 Playing with friends works on your website (like nan.ma), or in Claude when you open Gravity Conductor from Artifacts.');
+ const isHost=CN.role==='host',isGuest=CN.role==='guest';
+ const people=CN.role?CN.players:[{u:CN.me||'…',hole:pickedHole()}];
+ let h=`<h3>👫 Friends</h3><p class="lbl">${st}</p><p>Your username: <b>${esc(CN.me||'…')}</b></p>`;
+ if(!CN.role)h+=`<div class="row"><input class="inp" id="frName" maxlength="16" placeholder="New username" autocomplete="off" spellcheck="false"><button class="ghost" id="frNameB">Change</button><button class="ghost" id="frRand" aria-label="Random username">🎲</button></div><p class="lbl">Don’t use your real name. Pick a fun one!</p>`;
+ if(!isGuest)h+=`<div class="row"><input class="inp" id="frInv" maxlength="16" placeholder="Friend’s username" autocomplete="off" spellcheck="false"><button class="big" id="frInvB">📨 Invite</button></div>`;
+ if(CN.mode==='room'&&CN.status==='online')h+=`<h3>🟢 Here now</h3><div id="frHere" style="width:100%"></div>`;
+ h+=`<h3>In this world</h3>`+people.map((p,i)=>`<div class="row" style="width:100%;justify-content:space-between"><span>${CN.teams&&CN.role?TEAMS[(p.team||0)%CN.teams][0]+' ':''}${i===0&&CN.role?'🏠':'🕳️'} <b>${esc(p.u)}</b>${p.u===CN.me?' (you)':''} · <span style="color:${p.hole.col}">●</span> ${esc(p.hole.name)}</span>${isHost&&p.u!==CN.me?`<button class="ghost" data-kick="${esc(p.u)}">Send home</button>`:''}</div>`).join('');
+ if(isGuest)h+=`<p class="row"><button class="ghost" id="frVisit">🚀 Visit ${esc(CN.hostName)}’s black hole</button><button class="ghost" id="frLeave">🚪 Leave this world</button></p>`;
+ h+=`<h3>🏆 Conducting contest</h3><p class="lbl">Everyone starts the same size. <b>🍽️ Feeding time</b> (1 minute): walls slide in, tap to drop food for YOUR black hole and drag it around. <b>🥊 Fighting time</b> (1 minute): walls slide away, you can’t move it, so drop food where you want to go and it pulls itself toward the food! When two black holes touch, the bigger one swallows the smaller one. Last black hole wins! With <b>teams</b>, teammates bump instead of eating each other, and the last team left wins.</p>`;
+ const saves=[1,2,3].map(n=>[n,readSlot(n)]).filter(x=>x[1]);
+ h+=`<p class="lbl">Pick your black hole</p><div class="row">`+saves.map(([n,v])=>`<button class="ghost" data-pick="${n}" style="${(CN.pick||SLOT)===n?'outline:3px solid var(--good)':''}"><span style="color:${PCOL[v.p.col]||'#fff'}">●</span> ${esc(v.p.name||'My Black Hole')}</button>`).join('')+`</div>`;
+ if(isHost||!CN.role)h+=`<p class="lbl">Teams</p><div class="row">`+[[0,'👤 Everyone for themselves'],[2,'🔴🔵 2 teams'],[3,'🔴🔵🟢 3 teams']].map(([k,t])=>`<button class="ghost" data-teams="${k}" style="${CN.teams===k?'outline:3px solid var(--good)':''}">${t}</button>`).join('')+`</div>`;
+ if(CN.teams&&CN.role){const mine=((CN.players.find(p=>p.u===CN.me)||{}).team||0)%CN.teams;h+=`<p class="lbl">Pick your team</p><div class="row">`+TEAMS.slice(0,CN.teams).map((t,k)=>`<button class="ghost" data-team="${k}" style="${mine===k?'outline:3px solid '+t[2]:''}">${t[0]} ${t[1]}</button>`).join('')+`</div>`}
+ if(isHost||!CN.role)h+=`<button class="big gold" id="ctStart" ${CN.players.length>=2&&isHost?'':'disabled'}>🏆 Start the contest!</button>${isHost?'':'<p class="lbl">Invite at least one friend to start a contest.</p>'}`;
+ else h+=`<p class="lbl">⏳ Waiting for ${esc(CN.hostName)} to start the contest…</p>`;
+ h+=`<div class="row">`+EMOTES.map((e,i)=>`<button class="ghost" data-emo="${i}">${e}</button>`).join('')+`</div>`;
+ box.innerHTML=h;updHere();
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ on('#frNameB',()=>{const n=$('#frName').value.trim();if(!okName(n)){say('Use 3 to 16 letters or numbers, starting with a letter. No rude words!');return}CN.me=n;renderFriends();cnStart(n,true)});
+ on('#frRand',()=>{const n=randName();CN.me=n;renderFriends();cnStart(n,false)});
+ on('#frInvB',()=>invite($('#frInv').value));
+ on('#frLeave',()=>cnLeave('👋 You left the world.'));
+ on('#frVisit',()=>{const f=readCode(CN.hostCode||'');if(!f){say('Hmm, their black hole didn’t arrive. Try leaving and joining again.');return}S.me=S.me||CN.me;VISIT={home:S,friend:f,owner:CN.hostName};S={...S,p:f.p,broken:false,eaten:S.eaten};yay();tab('play');acts()});
+ on('#ctStart',startMatch);
+ box.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>kick(b.dataset.kick));
+ box.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>emote(+b.dataset.emo));
+ box.querySelectorAll('[data-teams]').forEach(b=>b.onclick=()=>{CN.teams=+b.dataset.teams;if(CN.role==='host')roster();else renderFriends()});
+ box.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{const k=+b.dataset.team;if(CN.role==='host'){CN.myTeam=k;roster()}else if(CN.host)CN.host.send({t:'team',k})});
+ box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{CN.pick=+b.dataset.pick;if(CN.role==='host')roster();else if(CN.role==='guest')CN.host.send({t:'pick',hole:pickedHole()});renderFriends()});
+}
+function showArena(on){$('#ctArena').hidden=!on;$('#frLobby').hidden=on;if(on)ctLoop()}
+
+/* ---------- the contest (the host runs it, everyone sees it) ---------- */
+const WW=1600,WH=900,HR=m=>14+Math.sqrt(m)*2.2,FE=['🍎','🍩','⭐','🪐','🍕','🧊','🌮','💎'];
+let M=null,simT=null;
+function ev(txt){say(txt);sendAll({t:'ev',txt})}
+function startMatch(){if(CN.role!=='host'||CN.players.length<2){say('Invite at least one friend first!');return}
+ const pl=CN.players.slice(0,6),n=pl.length,TM=CN.teams;if(TM&&new Set(pl.map(p=>(p.team||0)%TM)).size<2){say('Put people on at least 2 different teams first!');return}
+ M={teams:TM,ph:'feed',tl:60,wk:0,n,food:[],drag:{},holes:pl.map((p,i)=>({id:i,u:p.u,name:p.hole.name,col:p.hole.col,team:TM?(p.team||0)%TM:i,x:WW*(i+.5)/n,y:WH/2,vx:0,vy:0,m:100,alive:true,lane:i}))};
+ CN.meta=M.holes.map(h=>({id:h.id,u:h.u,name:h.name,col:h.col,team:M.teams?h.team:-1}));sendAll({t:'mstart',meta:CN.meta});
+ showArena(true);ev('🍽️ Feeding time! Tap to drop food for your black hole.');
+ clearInterval(simT);let k=0;simT=setInterval(()=>{step(1/30);if(++k%3===0)sendAll(snapshot())},33)}
+function assignLanes(){const a=M.holes.filter(h=>h.alive).sort((p,q)=>p.x-q.x);M.n=a.length;a.forEach((h,i)=>h.lane=i)}
+function laneOf(h){return[WW*h.lane/M.n,WW*(h.lane+1)/M.n]}
+function snapshot(){return{t:'m',ph:M.ph,tl:Math.ceil(M.tl),wk:+M.wk.toFixed(2),n:M.n,w:M.winner||'',wt:M.winTeam??-1,h:M.holes.map(h=>[Math.round(h.x),Math.round(h.y),Math.round(h.m),h.alive?1:0,h.lane]),f:M.food.map(f=>[Math.round(f.x),Math.round(f.y),f.o,f.e])}}
+function hostInput(u,d){if(!M||M.ph==='over')return;const h=M.holes.find(h=>h.u===u&&h.alive);if(!h)return;
+ const x=Math.max(0,Math.min(WW,+d.x||0)),y=Math.max(0,Math.min(WH,+d.y||0));
+ if(d.t==='drag'){if(M.ph==='feed')M.drag[u]={x,y,t:performance.now()};return}
+ const now=performance.now(),r=CN.rate[u]=(CN.rate[u]||[]).filter(t=>now-t<1000);if(r.length>=8)return;r.push(now);
+ if(M.food.filter(f=>f.o===h.id).length>=50||M.food.length>=240)return;
+ let fx=x;if(M.ph==='feed'){const[a,b]=laneOf(h);fx=Math.max(a+6,Math.min(b-6,x))}
+ M.food.push({x:fx,y,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,o:h.id,e:Math.floor(Math.random()*FE.length),m:8,born:now})}
+function step(dt){if(!M||M.ph==='over')return;
+ M.tl-=dt;
+ if(M.tl<=0){if(M.ph==='feed'){M.ph='fight';M.tl=60;ev('🥊 FIGHT! You can’t drag your black hole now. Drop food and it pulls itself toward it!')}else{M.ph='feed';M.tl=60;assignLanes();ev('🍽️ Feeding time! The walls are coming back.')}}
+ const want=M.ph==='feed'?1:0;M.wk+=Math.sign(want-M.wk)*Math.min(Math.abs(want-M.wk),dt/1.5);
+ const alive=M.holes.filter(h=>h.alive),now=performance.now();
+ if(M.ph==='feed')alive.forEach(h=>{const[a,b]=laneOf(h),r=HR(h.m),lo=a+r+8,hi=Math.max(lo,b-r-8);
+   if(h.x<lo)h.x+=Math.min(lo-h.x,500*dt);if(h.x>hi)h.x-=Math.min(h.x-hi,500*dt);
+   const dg=M.drag[h.u];if(dg&&now-dg.t<500){h.x+=(dg.x-h.x)*Math.min(1,dt*8);h.y+=(dg.y-h.y)*Math.min(1,dt*8);h.x=Math.max(Math.min(lo,hi),Math.min(hi,h.x))}
+   h.vx*=.85;h.vy*=.85});
+ else for(const a of alive)for(const b of alive){if(a===b)continue;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy+2500,d=Math.sqrt(d2),g=300*b.m/d2;a.vx+=g*dx/d*dt;a.vy+=g*dy/d*dt}
+ alive.forEach(h=>{h.x+=h.vx*dt;h.y+=h.vy*dt;h.vx*=1-.25*dt;h.vy*=1-.25*dt;const r=HR(h.m);
+   if(h.x<r){h.x=r;h.vx=Math.abs(h.vx)*.6}if(h.x>WW-r){h.x=WW-r;h.vx=-Math.abs(h.vx)*.6}if(h.y<r){h.y=r;h.vy=Math.abs(h.vy)*.6}if(h.y>WH-r){h.y=WH-r;h.vy=-Math.abs(h.vy)*.6}});
+ // food only falls into its own black hole, and pushes it when it lands
+ for(let i=M.food.length-1;i>=0;i--){const f=M.food[i],h=M.holes[f.o];if(!h||!h.alive||now-f.born>15000){M.food.splice(i,1);continue}
+  const dx=h.x-f.x,dy=h.y-f.y,d=Math.hypot(dx,dy)||1,a=Math.min(3000,3e7*h.m/100/(d*d+900));f.vx+=a*dx/d*dt;f.vy+=a*dy/d*dt;f.vx*=1-.6*dt;f.vy*=1-.6*dt;if(M.ph==='fight'){const ha=Math.min(450,4e5*f.m/(d*d+2500)/(h.m/100));h.vx-=ha*dx/d*dt;h.vy-=ha*dy/d*dt}f.x+=f.vx*dt;f.y+=f.vy*dt;
+  if(M.wk>.5&&M.ph==='feed'){const[l,r]=laneOf(h);f.x=Math.max(l+4,Math.min(r-4,f.x))}
+  if(d<HR(h.m)){h.m+=f.m;if(M.ph==='fight'){h.vx+=f.vx*f.m/h.m*.5;h.vy+=f.vy*f.m/h.m*.5}M.food.splice(i,1)}}
+ // merging (only when the walls are gone)
+ if(M.ph==='fight')for(const a of alive)for(const b of alive){if(a===b||!a.alive||!b.alive)continue;const dd=Math.hypot(a.x-b.x,a.y-b.y)||1;if(M.teams&&a.team===b.team){const mm=(HR(a.m)+HR(b.m))*.9;if(dd<mm){const ux=(b.x-a.x)/dd,uy=(b.y-a.y)/dd,pp=(mm-dd)/2;a.x-=ux*pp;a.y-=uy*pp;b.x+=ux*pp;b.y+=uy*pp}continue}if(dd<(HR(a.m)+HR(b.m))*.7){
+   const big=a.m>=b.m?a:b,small=big===a?b:a,tm=big.m+small.m;big.vx=(big.vx*big.m+small.vx*small.m)/tm;big.vy=(big.vy*big.m+small.vy*small.m)/tm;big.m=tm;small.alive=false;
+   M.food=M.food.filter(f=>f.o!==small.id);ev('💥 '+big.name+' ('+big.u+') swallowed '+small.name+' ('+small.u+')!');
+   const left=new Set(M.holes.filter(h=>h.alive).map(h=>M.teams?h.team:h.id));if(left.size===1){M.ph='over';if(M.teams){const T=TEAMS[big.team];M.winner=T[0]+' Team '+T[1];M.winTeam=big.team;ev('🏆 '+T[0]+' Team '+T[1]+' wins!')}else{M.winner=big.u;ev('🏆 '+big.u+' wins with '+big.name+'!')}sendAll(snapshot());clearInterval(simT);setTimeout(()=>{if(CN.role==='host'&&!Object.keys(CN.guests).length)CN.role=null;roster()},400)}}}}
+
+/* ---------- drawing & touching the arena ---------- */
+let ctRAF=0,ctDrag=false,ctLastDrag=0;
+function view(){if(CN.role==='host'&&M)return{s:snapshot(),meta:CN.meta,k:1};if(!CN.snap)return null;return{s:CN.snap,prev:CN.prev,meta:CN.meta,k:Math.min(1,(performance.now()-CN.snapT)/100)}}
+function myId(meta){const m=(meta||[]).find(h=>h.u===CN.me);return m?m.id:-1}
+function ctLoop(){if(ctRAF)return;const f=()=>{ctRAF=requestAnimationFrame(f);if(TAB==='friends'&&!$('#ctArena').hidden)ctDraw()};ctRAF=requestAnimationFrame(f)}
+function ctGeom(){const cv=$('#ctCv'),r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(r.width*dpr)||cv.height!==Math.round(r.height*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}const s=Math.min(r.width/WW,r.height/WH);return{cv,r,dpr,s,ox:(r.width-WW*s)/2,oy:(r.height-WH*s)/2}}
+function ctDraw(){const v=view(),G=ctGeom(),X=G.cv.getContext('2d');X.setTransform(G.dpr,0,0,G.dpr,0,0);X.fillStyle='#05040f';X.fillRect(0,0,G.r.width,G.r.height);
+ if(!v){$('#ctPhase').textContent='⏳ Getting ready…';return}
+ const s=v.s,me=myId(v.meta),t=performance.now()/1000;
+ X.save();X.translate(G.ox,G.oy);X.scale(G.s,G.s);
+ X.fillStyle='#0b0a24';X.fillRect(0,0,WW,WH);X.fillStyle='#fff';for(let i=0;i<120;i++){X.globalAlpha=.3+(i%5)/8;X.fillRect((i*137.5)%WW,(i*91.3)%WH,2,2)}X.globalAlpha=1;
+ // walls
+ if(s.wk>0&&s.n>1)for(let i=1;i<s.n;i++){const x=WW*i/s.n,g=X.createLinearGradient(x-8,0,x+8,0);g.addColorStop(0,'#7cc8ff00');g.addColorStop(.5,'#9fe0ffcc');g.addColorStop(1,'#7cc8ff00');X.fillStyle=g;X.fillRect(x-8,0,16,WH*s.wk)}
+ X.textAlign='center';X.textBaseline='middle';X.font='26px "Apple Color Emoji","Segoe UI Emoji",sans-serif';
+ s.f.forEach(f=>{X.globalAlpha=f[2]===me?1:.55;X.fillText(FE[f[3]]||'⭐',f[0],f[1])});X.globalAlpha=1;
+ s.h.forEach((h,i)=>{if(!h[3])return;const m=v.meta[i];if(!m)return;let x=h[0],y=h[1];const p=v.prev&&v.prev.h[i];if(p&&v.k<1){x=p[0]+(x-p[0])*v.k;y=p[1]+(y-p[1])*v.k}const R=HR(h[2]);
+  const g=X.createRadialGradient(x,y,R*.6,x,y,R*3);g.addColorStop(0,m.col+'aa');g.addColorStop(1,m.col+'00');X.fillStyle=g;X.beginPath();X.arc(x,y,R*3,0,7);X.fill();
+  X.save();X.translate(x,y);X.rotate(t*.6+i);X.strokeStyle=m.col;X.lineWidth=R*.35;X.globalAlpha=.85;X.beginPath();X.ellipse(0,0,R*2,R*.55,0,0,7);X.stroke();X.restore();X.globalAlpha=1;
+  X.fillStyle='#fff3c4';X.beginPath();X.arc(x,y,R*1.08,0,7);X.fill();X.fillStyle='#000';X.beginPath();X.arc(x,y,R,0,7);X.fill();
+  if(m.team>=0&&TEAMS[m.team]){X.strokeStyle=TEAMS[m.team][2];X.lineWidth=6;X.beginPath();X.arc(x,y,R*1.25+4,0,7);X.stroke()}if(i===me){X.setLineDash([10,8]);X.strokeStyle='#fff';X.lineWidth=3;X.beginPath();X.arc(x,y,R*1.4+6,0,7);X.stroke();X.setLineDash([])}
+  X.font='700 22px Fredoka, sans-serif';X.lineWidth=5;X.strokeStyle='#000b';const lbl=(m.team>=0&&TEAMS[m.team]?TEAMS[m.team][0]+' ':'')+(i===me?'⭐ ':'')+m.name+' ('+m.u+')';X.strokeText(lbl,x,y+R*1.5+20);X.fillStyle='#fff';X.fillText(lbl,x,y+R*1.5+20);
+  X.font='600 18px Fredoka, sans-serif';X.strokeText('😋 '+h[2],x,y+R*1.5+44);X.fillStyle='#ffd84a';X.fillText('😋 '+h[2],x,y+R*1.5+44)});
+ X.restore();
+ const meH=me>=0?s.h[me]:null;
+ $('#ctPhase').textContent=s.ph==='feed'?'🍽️ Feeding time':s.ph==='fight'?'🥊 Fighting time':'🏆 '+s.w+' wins!';
+ $('#ctTime').textContent=s.ph==='over'?'':'⏱️ '+s.tl+'s';
+ $('#ctMsg').textContent=s.ph==='over'?((s.w===CN.me||(s.wt>=0&&((v.meta.find(h=>h.u===CN.me)||{}).team)===s.wt))?'🎉 YOU WIN! Your '+(s.wt>=0?'team':'black hole')+' swallowed everyone!':'Good game! Back to the lobby in a moment…'):!meH?'👀 You are watching this contest.':!meH[3]?'💥 Your black hole got swallowed! Watch who wins.':s.ph==='feed'?'Tap to drop food for your black hole. Drag it to move it.':'You can’t drag it! Drop food where you want to go, and your black hole pulls itself toward it.';
+ if(s.ph==='over'&&!ctOverT)ctOverT=setTimeout(()=>{ctOverT=0;showArena(false);CN.snap=null;renderFriends()},5000);
+}
+let ctOverT=0;
+function ctPoint(e){const G=ctGeom();return[(e.clientX-G.r.left-G.ox)/G.s,(e.clientY-G.r.top-G.oy)/G.s]}
+function ctSend(d){if(CN.role==='host')hostInput(CN.me,d);else if(CN.host)CN.host.send(d)}
+$('#ctCv').addEventListener('pointerdown',e=>{e.preventDefault();const v=view();if(!v)return;const[x,y]=ctPoint(e),me=myId(v.meta),h=me>=0?v.s.h[me]:null;if(!h||!h[3]||v.s.ph==='over')return;
+ if(v.s.ph==='feed'&&Math.hypot(x-h[0],y-h[1])<HR(h[2])+30){ctDrag=true;try{$('#ctCv').setPointerCapture(e.pointerId)}catch(_){}ctSend({t:'drag',x,y});return}
+ ctSend({t:'drop',x,y});snd(700,.05,'triangle',.03)});
+$('#ctCv').addEventListener('pointermove',e=>{if(!ctDrag)return;const now=performance.now();if(now-ctLastDrag<50)return;ctLastDrag=now;const[x,y]=ctPoint(e);ctSend({t:'drag',x,y})});
+const ctUp=()=>{ctDrag=false};$('#ctCv').addEventListener('pointerup',ctUp);$('#ctCv').addEventListener('pointercancel',ctUp);
+
+EMOTES.forEach((e,i)=>{const b=document.createElement('button');b.className='ghost';b.textContent=e;b.onclick=()=>emote(i);$('#ctEmos').appendChild(b)});
+function pickSave(){if(VISIT)endVisit();stopPlay();
+ let h='<div class="E" style="font-size:46px">🕳️👽</div><h3>Pick a save file</h3>';
+ for(let n=1;n<=3;n++){const v=readSlot(n);h+=`<div class="row" style="margin:6px 0"><button class="big${v?'':' gold'}" style="flex:1;text-align:left" data-slot="${n}">${n}. ${v?`${KINDS[v.p.type]?KINDS[v.p.type][0]:'⚫'} ${esc(v.p.name||'My Black Hole')} <small style="opacity:.8">⭐ ${v.stars||0}</small>`:'➕ New black hole'}</button>${v?`<button class="ghost" data-del="${n}">🗑️ Delete</button>`:''}</div>`}
+ over(h);
+ document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const n=+b.dataset.slot,v=readSlot(n);SLOT=n;KEY=slotKey(n);S=v||freshS();fixS();closeOver();tab('build');$('#title').textContent='🕳️ '+(S.p.name||'Black hole');if(v){say(`💾 Save ${n}: welcome back to ${S.p.name||'your black hole'}!`)}else{save();gate()}});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){try{localStorage.removeItem(slotKey(+b.dataset.del))}catch(e){}pickSave()}else{b.dataset.sure=1;b.textContent='Tap again to delete';b.style.background='#e2304a';b.style.color='#fff'}})}
+$('#savesB').onclick=pickSave;
+function renameAll(){if(VISIT){say('🏠 Go back to your own black hole first!');return}
+ over(`<div class="E" style="font-size:46px">✏️</div><h3>Change your names</h3><p>Your nickname</p><input class="inp" id="rnMe" placeholder="Nickname (not your real name)" value="${esc(S.me||'')}"><p>Black hole name</p><input class="inp" id="rnPl" placeholder="Black hole name" value="${esc(S.p.name||'')}"><p>Alien name</p><input class="inp" id="rnAl" placeholder="Alien name" value="${esc(S.a.name||'')}"><p class="row"><button class="big" id="rnGo">💾 Save names</button><button class="ghost" onclick="closeOver()">Cancel</button></p>`);
+ $('#rnGo').onclick=()=>{const me=$('#rnMe').value.trim(),pl=$('#rnPl').value.trim(),al=$('#rnAl').value.trim();if(!me||!pl){buzz();say('Your nickname and black hole name can’t be empty! ✏️');return}
+  S.me=me;S.p.name=pl;S.a.name=al;save();closeOver();$('#title').textContent='🕳️ '+pl;if(TAB==='build')drawBuild();if(TAB==='alien')drawAlien();if(TAB==='play')acts();if(TAB==='code')drawCode();if(TAB==='conduct')tab('conduct');ding();say(`✅ Names saved! Hi ${S.me}, welcome to ${S.p.name}!`)}}
+$('#namesB').onclick=renameAll;
+pickSave();
+</script>
+</body>
+</html>
